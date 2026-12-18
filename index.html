@@ -115,6 +115,7 @@
     </div>
 
     <ul class="rules">
+      <li><strong>Answer Review (80%+ Only):</strong> Full answer review is unlocked <strong>only</strong> if you score 80% or higher (24/30+).</li>
       <li><strong>Sequential Unlock (80% Rule):</strong> Pass Part 01 (24/30 or higher) to unlock Part 02, and continue up to Part 05. Scoring below 80% requires retaking that same level.</li>
       <li><strong>Zero Repeated Questions:</strong> All 150 questions across the 5 parts are unique. Options are uniquely shuffled for every attempt.</li>
       <li><strong>20 Minutes Per Part:</strong> Finishing early lets you immediately advance to the next unlocked part with a fresh 20-minute timer.</li>
@@ -176,7 +177,7 @@
     <div class="actions" style="justify-content:flex-start; margin-top:16px;">
       <button class="btn btn-success hidden" id="nextPartBtn">Start Next Part →</button>
       <button class="btn" id="retakePartBtn">Retake This Part</button>
-      <button class="btn btn-secondary" id="toggleReviewBtn">Show Answer Review</button>
+      <button class="btn btn-secondary hidden" id="toggleReviewBtn">Show Answer Review</button>
       <button class="btn btn-secondary" id="backToDashBtn">Back to Level Dashboard</button>
     </div>
     <div class="sync-status" id="syncStatus"></div>
@@ -219,7 +220,7 @@
 
 <script>
 // Paste your deployed Google Apps Script Web App URL here (hidden from UI)
-const BACKEND_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySF0mWIVGz193WqXgQPMPXxVZDQA7mStTjsQPk7VDp81OLjpn9xaR_W1iOfr9cDweh/exec";
+const BACKEND_SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
 const PARTS = [{"id": 1, "title": "Part 01: Negotiation, Design Basics & AI", "questions": [{"q": "A freelance designer includes case studies and testimonials in their pitch. Which personal attribute does this enhance in negotiation?", "options": ["Empathy", "Respect", "Objectivity", "Self-esteem"], "ans": "Objectivity"}, {"q": "What is the impact of interrupting a speaker on negotiation dynamics?", "options": ["Enhances clarity", "Disrupts flow and trust", "Saves time", "Encourages openness"], "ans": "Disrupts flow and trust"}, {"q": "A designer creates one folder for text, one for images, and one for charts. What principle is being followed?", "options": ["Resource organization", "Creative design", "Archiving", "Compression"], "ans": "Resource organization"}, {"q": "Why should you check formatting consistency before finalizing a document?", "options": ["Avoid spelling errors", "Ensure document professionalism", "Add more pages", "Change file format"], "ans": "Ensure document professionalism"}, {"q": "How does building rapport with clients improve project outcomes?", "options": ["Facilitates better communication and understanding", "It reduces your workload", "It increases project complexity", "It has no effect"], "ans": "Facilitates better communication and understanding"}, {"q": "When is it appropriate to negotiate project terms after winning a bid?", "options": ["Never", "Before submission", "After winning but before starting work", "After project completion"], "ans": "After winning but before starting work"}, {"q": "What is the impact of using neutral colors in a design?", "options": ["They create chaos", "They confuse viewers", "They make designs dull always", "They provide balance and allow other colors to stand out"], "ans": "They provide balance and allow other colors to stand out"}, {"q": "How can contrasting textures affect a design?", "options": ["Make it monotonous", "Soften the look", "Add visual interest and depth", "Remove color"], "ans": "Add visual interest and depth"}, {"q": "What does 'resampling' mean in image resizing?", "options": ["Changing color", "Compressing the image", "Cropping the image", "Changing pixel data to maintain quality when resizing"], "ans": "Changing pixel data to maintain quality when resizing"}, {"q": "Why should closed paths be used for clipping paths?", "options": ["To add gradients", "To define a complete selection boundary for accurate cropping", "To increase resolution", "To rotate objects"], "ans": "To define a complete selection boundary for accurate cropping"}, {"q": "What is the main purpose of cropping an image?", "options": ["To increase file size", "To remove unwanted areas and improve composition", "To change image format", "To add color"], "ans": "To remove unwanted areas and improve composition"}, {"q": "What does 'ideation' mean in the design context?", "options": ["Formatting documents", "Writing HTML", "Delivering the project", "Generating, visualizing, and expanding creative ideas"], "ans": "Generating, visualizing, and expanding creative ideas"}, {"q": "What is the best way to ensure client satisfaction before finalizing a concept?", "options": ["Do not ask anything", "Share refined visuals and ask for final feedback", "Ignore their brief", "Deliver source file first"], "ans": "Share refined visuals and ask for final feedback"}, {"q": "Which of the following techniques promotes innovation in design thinking?", "options": ["Copy-paste method", "Lateral thinking", "Rigid execution", "Color correction"], "ans": "Lateral thinking"}, {"q": "Why is it important to keep frequently used tools within reach?", "options": ["To show off the tools", "To create clutter", "To reduce movement and increase efficiency", "To slow work down"], "ans": "To reduce movement and increase efficiency"}, {"q": "What is a clipping mask used for?", "options": ["To delete images", "To hide parts of an image inside a shape", "To create new layers", "To add text"], "ans": "To hide parts of an image inside a shape"}, {"q": "Which design file is usually embedded into mock-up layers?", "options": ["Vector or smart object", "JPEG only", "Raster image", "HTML5"], "ans": "Vector or smart object"}, {"q": "What is a benefit of using AI in copywriting?", "options": ["Slows content creation", "Ignores grammar", "Removes creativity", "Speeds up content generation while maintaining quality"], "ans": "Speeds up content generation while maintaining quality"}, {"q": "How can AI assist in brainstorming text ideas?", "options": ["No assistance", "Generates multiple options and prompts for creative writing", "Deletes ideas", "Prints ideas only"], "ans": "Generates multiple options and prompts for creative writing"}, {"q": "Which technique helps simulate realistic materials like metal or plastic in mock-ups?", "options": ["Blur filter", "Gradient overlay", "Texture mapping", "Lens correction"], "ans": "Texture mapping"}, {"q": "If a client wants a minimalist look, what does that imply?", "options": ["Adding complex backgrounds", "Clean, simple design with limited elements", "Bright colors and heavy textures", "3D illustration only"], "ans": "Clean, simple design with limited elements"}, {"q": "When refining a design, which of the following is most important?", "options": ["Color mode", "Alignment, consistency, and readability", "Sound effects", "File name"], "ans": "Alignment, consistency, and readability"}, {"q": "What is an anchor point in vector design?", "options": ["A point that defines the shape path", "A color", "A pixel", "A font style"], "ans": "A point that defines the shape path"}, {"q": "How can you ensure a design meets client expectations?", "options": ["Guess their needs", "Regularly communicate and incorporate feedback", "Avoid client contact", "Make random changes"], "ans": "Regularly communicate and incorporate feedback"}, {"q": "What is the benefit of compressing files before sharing?", "options": ["To make files unreadable", "To reduce file size for easier transfer", "To change file format", "To increase quality"], "ans": "To reduce file size for easier transfer"}, {"q": "Why is a feedback loop important during AI-based design refinement?", "options": ["It increases screen resolution", "Adds random styles", "Lowers rendering speed", "Helps AI learn and provide better alternatives"], "ans": "Helps AI learn and provide better alternatives"}, {"q": "Which AI tool can summarize long texts for design use?", "options": ["Image cropper", "Text summarization algorithms", "Color corrector", "Layout tool"], "ans": "Text summarization algorithms"}, {"q": "What is a limitation of AI-enhanced effects?", "options": ["Always perfect", "May produce unnatural results without human oversight", "Works without computers", "Deletes designs"], "ans": "May produce unnatural results without human oversight"}, {"q": "Which principle is most important when aligning your design inside a mock-up template?", "options": ["Perspective", "Repetition", "Contrast", "Balance"], "ans": "Perspective"}, {"q": "What should be prioritized when choosing mock-up display devices?", "options": ["Screen saver quality", "Portability", "Accurate color reproduction", "Touchscreen support"], "ans": "Accurate color reproduction"}]}, {"id": 2, "title": "Part 02: OSH, Office Apps & Hardware", "questions": [{"q": "When creating a T-shirt mock-up, what is most important to consider?", "options": ["Background texture", "Fabric shadow and folds", "Font size", "DPI of printer"], "ans": "Fabric shadow and folds"}, {"q": "When is it mandatory to wear appropriate PPE for an IT-related task?", "options": ["Before entering the office", "Only when requested by the supervisor", "When using a computer", "Whenever there is an identified risk that the PPE is designed to protect against"], "ans": "Whenever there is an identified risk that the PPE is designed to protect against"}, {"q": "How is workplace professionalism demonstrated effectively?", "options": ["By wearing expensive clothes", "By arriving late", "By avoiding teamwork", "By presenting skills, knowledge, and qualifications professionally"], "ans": "By presenting skills, knowledge, and qualifications professionally"}, {"q": "How should realistic estimates for time, cost, and delivery be presented?", "options": ["After project completion", "During project execution", "During negotiation with clients", "Only when requested"], "ans": "During negotiation with clients"}, {"q": "What is identified through system information to understand basic computer operations?", "options": ["Functions and features", "User password", "Installed games", "Desktop wallpaper"], "ans": "Functions and features"}, {"q": "How should a workstation be adjusted to meet ergonomic requirements?", "options": ["Increase monitor brightness", "Adjust screen position, chair height, and layout", "Sit farther from the desk", "Use only a laptop"], "ans": "Adjust screen position, chair height, and layout"}, {"q": "What is the main feature of a Microsoft account compared to a local account?", "options": ["Works only offline", "Allows online synchronization across devices", "Uses less storage", "Cannot access OneDrive"], "ans": "Allows online synchronization across devices"}, {"q": "Which of the following is NOT a part of an MS Word document?", "options": ["Header", "View option", "Footer", "Paragraph"], "ans": "View option"}, {"q": "Small squares called handles on the selection rectangle surrounding a graphic change its size. What are they called?", "options": ["Rotation handles", "Sizing handles", "Crop handles", "Shape handles"], "ans": "Sizing handles"}, {"q": "What setting should you change to create a document in wide format?", "options": ["Page Orientation", "Page Color", "Paper Size", "Margin"], "ans": "Page Orientation"}, {"q": "When 3 columns are selected and other column boxes are inactive, how do you activate them?", "options": ["Increase page size", "Change margins", "Add another column", "Remove mark from Equal Column Width check box"], "ans": "Remove mark from Equal Column Width check box"}, {"q": "How can you add data labels to a chart?", "options": ["Insert -> Table", "Home -> Format Painter", "Chart Tools -> Add Chart Element -> Data Labels", "Review -> Comments"], "ans": "Chart Tools -> Add Chart Element -> Data Labels"}, {"q": "Which Excel tool allows removing extra spaces, duplicates, and capitalization errors easily?", "options": ["Flash Fill", "Find", "Sort", "AutoSum"], "ans": "Flash Fill"}, {"q": "Which shortcut/key action is conceptually used on a worksheet tab to rename it?", "options": ["Press F2 on the sheet tab", "Press Ctrl+N", "Press F5", "Press Alt+F4"], "ans": "Press F2 on the sheet tab"}, {"q": "If you want your company logo to appear on every slide, what should you use?", "options": ["Themes", "Handout Master", "Notes Master", "Slide Master"], "ans": "Slide Master"}, {"q": "How can you start the Microsoft PowerPoint application?", "options": ["From Start Menu", "By using Desktop Shortcut", "By searching PowerPoint", "All of above"], "ans": "All of above"}, {"q": "To ensure company branding is maintained in all slides, which feature is best?", "options": ["Design Ideas", "Slide Master", "SmartArt", "Animation Pane"], "ans": "Slide Master"}, {"q": "A phone number form field must be numeric and contain 10 digits. Which two validation rules apply?", "options": ["Number Format and Range", "Required and Date", "Data Type Check and Number of Characters", "Text Only and Required"], "ans": "Data Type Check and Number of Characters"}, {"q": "Why is guest management important in an online meeting?", "options": ["To increase internet speed", "To control participant access and maintain meeting security", "To improve screen resolution", "To reduce file size"], "ans": "To control participant access and maintain meeting security"}, {"q": "Which platform facility allows participants to review sessions later?", "options": ["Screen brightness", "Session recording", "File compression", "Color grading"], "ans": "Session recording"}, {"q": "If a colleague receives a minor electric shock and is conscious, what is the immediate action?", "options": ["Pour cold water immediately", "Ignore the incident", "Ask them to restart the PC", "Administer basic first aid if trained and seek medical assistance"], "ans": "Administer basic first aid if trained and seek medical assistance"}, {"q": "What should be respected and maintained at work regarding sensitive matters?", "options": ["Confidentiality", "Transparency to strangers", "Public posting", "Casual gossip"], "ans": "Confidentiality"}, {"q": "What is the purpose of using symbols in a document?", "options": ["Change page margins", "Increase font size", "Add background music", "Insert special characters"], "ans": "Insert special characters"}, {"q": "Which device is used to input characters into a computer?", "options": ["Monitor", "Keyboard", "Printer", "Speaker"], "ans": "Keyboard"}, {"q": "Which web-based service is commonly used for online meetings?", "options": ["Adobe Photoshop", "Notepad++", "MS Paint", "Google Meet"], "ans": "Google Meet"}, {"q": "Which of the following is NOT a web browser?", "options": ["Google", "Mozilla Firefox", "Microsoft Edge", "Google Chrome"], "ans": "Google"}, {"q": "A device used to connect multiple computers in a network is a:", "options": ["Scanner", "Projector", "Microphone", "Router"], "ans": "Router"}, {"q": "Identifying the specific problem a user is facing is the initial step in:", "options": ["Printing documents", "Identifying customer issues", "Archiving backups", "Editing photos"], "ans": "Identifying customer issues"}, {"q": "Which component stores BIOS settings and keeps the real-time clock running?", "options": ["CMOS Battery", "Power Cord", "RAM Stick", "Monitor Cable"], "ans": "CMOS Battery"}, {"q": "Which of the following is NOT considered an internal component of the motherboard itself?", "options": ["Chipset", "USB port (external device)", "BIOS chip", "CPU socket"], "ans": "USB port (external device)"}]}, {"id": 3, "title": "Part 03: IT Support, Editing & Collaboration", "questions": [{"q": "Which part of the computer supplies power to all components?", "options": ["CPU", "RAM", "Hard Drive", "Power Supply Unit"], "ans": "Power Supply Unit"}, {"q": "Following instruction manuals during installation/upgrade helps to:", "options": ["Skip safety checks", "Increase power usage", "Void warranties", "Ensure correct procedures and avoid damage"], "ans": "Ensure correct procedures and avoid damage"}, {"q": "What does MBR stand for?", "options": ["Main Backup Record", "Master Boot Record", "Memory Bus Register", "Media Buffer Route"], "ans": "Master Boot Record"}, {"q": "A PC internet firewall is used to:", "options": ["Speed up typing", "Improve screen resolution", "Clean dusty fans", "Protect the PC from unwanted network traffic"], "ans": "Protect the PC from unwanted network traffic"}, {"q": "The physical or logical arrangement of devices in a network is called:", "options": ["File System", "Network Topology", "IP Subnet", "Firewall Policy"], "ans": "Network Topology"}, {"q": "What types of software are collected based on user requirements?", "options": ["Only games", "Hardware drivers only", "BIOS firmware only", "Application software and utility software"], "ans": "Application software and utility software"}, {"q": "What is the final step after installing and configuring software?", "options": ["Uninstalling it immediately", "Checking the functionality of the installed software", "Deleting the installer only", "Disconnecting the monitor"], "ans": "Checking the functionality of the installed software"}, {"q": "The steps taken to recover data from a backup are called the:", "options": ["Restore process (Restoration)", "Compression process", "Formatting process", "Archiving process"], "ans": "Restore process (Restoration)"}, {"q": "A client sends a PNG logo with a transparent background to edit colors. What format is best after tracing?", "options": ["BMP", "SVG", "JPG", "TIFF"], "ans": "SVG"}, {"q": "You are vectorizing a pencil sketch with uneven lines. What is the best step before tracing?", "options": ["Increase brightness and contrast", "Add blur", "Crop the image", "Desaturate it"], "ans": "Increase brightness and contrast"}, {"q": "You are editing a product photo with a messy background. What should you do first?", "options": ["Apply sharpen filter", "Use background removal tool", "Add vignette", "Increase exposure"], "ans": "Use background removal tool"}, {"q": "A client asks to make a model's skin smooth yet natural. What is the best tool?", "options": ["Clone Stamp", "Smudge Tool", "Healing Brush", "Blur Tool"], "ans": "Healing Brush"}, {"q": "The lighting on one side of a portrait is too dark. How can you fix it?", "options": ["Apply Gradient Map", "Use Dodge Tool to lighten area", "Use Clone Stamp", "Increase global brightness"], "ans": "Use Dodge Tool to lighten area"}, {"q": "You merged several layers accidentally. Which feature helps you revert quickly?", "options": ["History Panel", "Levels", "Smart Object", "Save As"], "ans": "History Panel"}, {"q": "You need to place a logo onto a billboard photo realistically. What is the best step?", "options": ["Use Free Transform -> Warp", "Change opacity", "Adjust brightness", "Add inner glow"], "ans": "Use Free Transform -> Warp"}, {"q": "After completing a project, Mim saves all final files in organized folders for future editing. What process is this?", "options": ["Archiving", "Rotating", "Cropping", "Tracing"], "ans": "Archiving"}, {"q": "A client wants to see how a logo looks on a shopping bag before printing. What should the designer use?", "options": ["Animation", "Mock-up", "Backup", "Screenshot"], "ans": "Mock-up"}, {"q": "A designer takes regular eye breaks and keeps proper sitting posture. Why are OSH practices important?", "options": ["Decoration", "Safety", "Animation", "Printing"], "ans": "Safety"}, {"q": "Which software allows real-time collaboration in document editing?", "options": ["Google Docs", "MS Paint", "Notepad", "Calculator"], "ans": "Google Docs"}, {"q": "Why are open-ended questions important for uncovering hidden client concerns?", "options": ["They end conversations quickly", "They encourage clients to explain thoughts in detail", "They force Yes/No answers only", "They hide project scope"], "ans": "They encourage clients to explain thoughts in detail"}, {"q": "Why is stating your niche important in freelancing profiles?", "options": ["It targets clients needing your specific expertise", "It limits your communication", "It hides your portfolio", "It increases software costs"], "ans": "It targets clients needing your specific expertise"}, {"q": "Which of the following is a primary advantage of cloud storage?", "options": ["Works only on one PC", "Access files from anywhere with internet", "Deletes backups automatically", "Reduces monitor brightness"], "ans": "Access files from anywhere with internet"}, {"q": "Under which tab in Microsoft Word do you create a table?", "options": ["Insert tab", "Review tab", "Mailings tab", "References tab"], "ans": "Insert tab"}, {"q": "Under which tab in Microsoft Excel is the 'Freeze Panes' option located?", "options": ["View tab", "Insert tab", "Page Layout tab", "Formulas tab"], "ans": "View tab"}, {"q": "What is the main purpose of Slide Master in Microsoft PowerPoint?", "options": ["Add sound effects only", "Apply the same design, font, color, and logo to all slides at once", "Export slides as PDF only", "Delete animations"], "ans": "Apply the same design, font, color, and logo to all slides at once"}, {"q": "What does Data Validation do in Microsoft Excel?", "options": ["Creates animations", "Restricts the type of data or values entered into a cell", "Formats chart colors", "Prints multiple copies"], "ans": "Restricts the type of data or values entered into a cell"}, {"q": "Which of the following is proper online meeting etiquette?", "options": ["Keep the microphone muted when not speaking", "Join late without notice", "Create background noise", "Interrupt presenters constantly"], "ans": "Keep the microphone muted when not speaking"}, {"q": "What is a major benefit of using keyboard shortcuts?", "options": ["Increases mouse dependence", "Saves time and increases productivity", "Slows down computer speed", "Deletes files automatically"], "ans": "Saves time and increases productivity"}, {"q": "What is ergonomics in a computer workstation?", "options": ["Choosing expensive wall paint", "Arranging the workstation to ensure comfort, safety, and efficiency", "Installing antivirus software", "Using dark mode only"], "ans": "Arranging the workstation to ensure comfort, safety, and efficiency"}, {"q": "Why is regular data backup important?", "options": ["To increase screen brightness", "To protect against data loss, hardware failure, and malware", "To slow down the OS", "To remove fonts"], "ans": "To protect against data loss, hardware failure, and malware"}]}, {"id": 4, "title": "Part 04: Design Elements, AI & Tracing", "questions": [{"q": "How can constructive feedback improve freelance projects?", "options": ["Helps identify areas to improve and refine design quality", "Delays delivery unnecessarily", "Replaces the need for briefs", "Removes client involvement"], "ans": "Helps identify areas to improve and refine design quality"}, {"q": "Why is the design element 'line' important in a layout?", "options": ["It only adds color", "It directs the viewer's eye, creates structure, and divides space", "It reduces resolution", "It compresses images"], "ans": "It directs the viewer's eye, creates structure, and divides space"}, {"q": "What is the effect of cropping unwanted outer areas of an image?", "options": ["Improves composition and focuses attention on the subject", "Turns raster into vector", "Adds watermark", "Changes color mode to CMYK"], "ans": "Improves composition and focuses attention on the subject"}, {"q": "What does 'concept development' mean in the design process?", "options": ["Printing final posters", "Exploring, expanding, and refining raw ideas into visual directions", "Archiving old files", "Deleting layers"], "ans": "Exploring, expanding, and refining raw ideas into visual directions"}, {"q": "How do grids help in layout design?", "options": ["Provide structure to align elements and ensure visual balance", "Add random textures", "Increase file size", "Blur the background"], "ans": "Provide structure to align elements and ensure visual balance"}, {"q": "What type of data do AI design tools rely on to generate content?", "options": ["Large datasets of images, artwork, prompts, and design examples", "Only local printer drivers", "Audio recordings only", "RAM voltage levels"], "ans": "Large datasets of images, artwork, prompts, and design examples"}, {"q": "How does paper type affect a printed mock-up?", "options": ["It has no effect", "It influences ink absorption, color accuracy, and tactile quality", "It changes vector anchor points", "It alters HTML tags"], "ans": "It influences ink absorption, color accuracy, and tactile quality"}, {"q": "Which set of file formats is most common for web images?", "options": ["JPEG, PNG, and GIF", "PSD, AI, and INDD", "DOCX, XLSX, and PPTX", "EXE, DLL, and BAT"], "ans": "JPEG, PNG, and GIF"}, {"q": "What is color correction in digital image editing?", "options": ["Adjusting colors to look realistic and consistent via exposure and balance", "Deleting text layers", "Renaming files", "Cropping margins"], "ans": "Adjusting colors to look realistic and consistent via exposure and balance"}, {"q": "How does contrast guide viewer attention?", "options": ["Hides key information", "Highlights differences in size, color, or shape so key elements stand out", "Makes all text identical", "Removes focal points"], "ans": "Highlights differences in size, color, or shape so key elements stand out"}, {"q": "What is a mockup in design presentation?", "options": ["A realistic visual model showing how a design looks in real life", "A raw HTML template", "A database schema", "A backup ZIP archive"], "ans": "A realistic visual model showing how a design looks in real life"}, {"q": "What should you do if a client's brief is vague or incomplete?", "options": ["Guess everything silently", "Ask focused follow-up questions to clarify the project scope", "Start printing immediately", "Cancel the contract"], "ans": "Ask focused follow-up questions to clarify the project scope"}, {"q": "What happens to parts of an image that fall outside a clipping mask shape?", "options": ["They are hidden from view", "They turn bright red", "They become animated", "They increase DPI"], "ans": "They are hidden from view"}, {"q": "Which technology does AI use to detect objects and separate them from backgrounds?", "options": ["Image Segmentation", "Audio Synthesis", "DNS Routing", "Disk Defragmentation"], "ans": "Image Segmentation"}, {"q": "A client says their poster 'doesn't look connected.' Which design principle was missed?", "options": ["Proximity or Unity", "Compression", "Vectorization", "Archiving"], "ans": "Proximity or Unity"}, {"q": "You scanned a hand-drawn logo and want to scale it for print. What is the best solution?", "options": ["Vectorize using Image Trace or manually trace with the Pen Tool", "Save as low-res JPG", "Apply Gaussian Blur", "Take a screenshot"], "ans": "Vectorize using Image Trace or manually trace with the Pen Tool"}, {"q": "After tracing a vector image, how do you remove unwanted color blocks?", "options": ["Expand, ungroup, and delete them with the Direct Selection Tool", "Flatten into JPG", "Print and rescan", "Change screen brightness"], "ans": "Expand, ungroup, and delete them with the Direct Selection Tool"}, {"q": "To color a black-and-white vector logo, which color mode should you set?", "options": ["RGB or CMYK", "Grayscale only", "Bitmap 1-bit", "Monochrome"], "ans": "RGB or CMYK"}, {"q": "Why can you no longer edit text as live font after tracing and expanding a logo?", "options": ["Text is permanently converted into vector paths/shapes", "The font was deleted from the OS", "The file became read-only", "The monitor lacks resolution"], "ans": "Text is permanently converted into vector paths/shapes"}, {"q": "Which format is best when exporting a traced logo for scalable web use?", "options": ["SVG (or PNG for transparent raster)", "BMP", "PSD", "RAW"], "ans": "SVG (or PNG for transparent raster)"}, {"q": "Why is active listening important during negotiations?", "options": ["It helps understand the other party's needs and reduces misunderstandings", "It lets you ignore the client", "It shortens contracts illegally", "It removes written briefs"], "ans": "It helps understand the other party's needs and reduces misunderstandings"}, {"q": "Why should presentation slides use simple and clear text?", "options": ["Helps the audience understand quickly and follow easily", "Increases file size", "Hides key metrics", "Makes slides crowded"], "ans": "Helps the audience understand quickly and follow easily"}, {"q": "Why do designers create rough sketches before finalizing a design?", "options": ["To explore and compare ideas quickly before full production", "To skip client approval", "To reduce color accuracy", "To replace vector files"], "ans": "To explore and compare ideas quickly before full production"}, {"q": "Why is layer lock used in vector design software?", "options": ["To protect completed elements from accidental selection or editing", "To delete unused layers", "To compress the PDF", "To convert RGB to CMYK"], "ans": "To protect completed elements from accidental selection or editing"}, {"q": "Why are guides and grids important in vector design?", "options": ["To maintain proper alignment, spacing, and accurate layout", "To add drop shadows automatically", "To reduce RAM usage", "To blur edges"], "ans": "To maintain proper alignment, spacing, and accurate layout"}, {"q": "Rima removes a product photo background in seconds using AI. Which feature is she using?", "options": ["AI-based automated background removal", "Manual Pen Tool tracing", "Font pairing", "Slide Master"], "ans": "AI-based automated background removal"}, {"q": "Before printing a brochure, Farhan checks resolution, margins, and file format. What is this called?", "options": ["Pre-flight checking", "Data mining", "Color inversion", "Cloud syncing"], "ans": "Pre-flight checking"}, {"q": "Removing a background, adjusting brightness, and saving as PNG for web requires skills in:", "options": ["Image editing, color correction, selection tools, and web formats", "Audio mastering only", "Server virtualization", "Accounting ledgers"], "ans": "Image editing, color correction, selection tools, and web formats"}, {"q": "Why are sketches and mood boards important in concept development for a poster?", "options": ["They explore ideas, save time, and establish visual direction", "They replace final printing", "They hide typography", "They reduce resolution"], "ans": "They explore ideas, save time, and establish visual direction"}, {"q": "Which of the following is an example of a creative constraint?", "options": ["Restricting a logo design to only two specific brand colors", "Having unlimited budget and time", "Ignoring the client brief completely", "Using any random file format"], "ans": "Restricting a logo design to only two specific brand colors"}]}, {"id": 5, "title": "Part 05: Ethics, Shortcuts & Vector Polish", "questions": [{"q": "Why should a mock-up not be overloaded with visual effects?", "options": ["It distracts from the actual design and looks unprofessional", "It makes the file vector", "It reduces printing ink", "It guarantees client approval"], "ans": "It distracts from the actual design and looks unprofessional"}, {"q": "What is a constructive way to handle a negotiation deadlock?", "options": ["Identify the core issue and offer win-win compromises", "Threaten to leave immediately", "Ignore client messages", "Cancel without notice"], "ans": "Identify the core issue and offer win-win compromises"}, {"q": "How does consistent use of templates influence document branding?", "options": ["Reinforces brand identity and ensures layout uniformity", "Confuses target audiences", "Breaks typography scale", "Makes documents unrecognizable"], "ans": "Reinforces brand identity and ensures layout uniformity"}, {"q": "What is the primary digital or physical environment for professional tasks and collaboration?", "options": ["The working platform", "The BIOS menu", "The trash folder", "The screen saver"], "ans": "The working platform"}, {"q": "What is the purpose of wearing an anti-static wristband when handling PC components?", "options": ["To prevent electrostatic discharge (ESD) damage", "To boost Wi-Fi signal", "To clean the monitor", "To speed up the CPU"], "ans": "To prevent electrostatic discharge (ESD) damage"}, {"q": "What role does a workplace code of conduct play in IT organizations?", "options": ["Sets ethical standards and behavioral guidelines for fairness", "Controls internet bandwidth", "Installs operating systems", "Replaces hardware warranties"], "ans": "Sets ethical standards and behavioral guidelines for fairness"}, {"q": "Which group represents the basic components of a computer system?", "options": ["CPU, monitor, keyboard, mouse, and storage devices", "Router, printer ink, and paper only", "Fonts, gradients, and brushes", "Swatches and layers"], "ans": "CPU, monitor, keyboard, mouse, and storage devices"}, {"q": "Which parameters must be verified under Page Setup to match print requirements?", "options": ["Paper size, orientation, margins, and scaling options", "Username and password", "Browser cache size", "Wi-Fi frequency"], "ans": "Paper size, orientation, margins, and scaling options"}, {"q": "How can you add a comment to a cell in Excel?", "options": ["Right-click the cell and select New/Insert Comment", "Press Alt+F4", "Delete the row", "Change font color to white"], "ans": "Right-click the cell and select New/Insert Comment"}, {"q": "Which shortcut adds a new row or column in Excel after selecting a header?", "options": ["Ctrl + '+'", "Ctrl + 'Z'", "Alt + 'Tab'", "Ctrl + 'P'"], "ans": "Ctrl + '+'"}, {"q": "How would you apply different transitions to alternate PowerPoint slides?", "options": ["Select individual slides in Normal View and apply via Transitions tab", "Use Slide Master only", "Convert slides to PNG", "Delete animations"], "ans": "Select individual slides in Normal View and apply via Transitions tab"}, {"q": "Which slide size should you choose for a widescreen TV presentation?", "options": ["Widescreen (16:9)", "Square (1:1)", "Vertical (9:16)", "A4 Portrait"], "ans": "Widescreen (16:9)"}, {"q": "What is the purpose of the reset and clean-up function in web browsers?", "options": ["Restore defaults, clear cache, and remove harmful extensions", "Design vector logos", "Increase RAM physically", "Install Windows updates"], "ans": "Restore defaults, clear cache, and remove harmful extensions"}, {"q": "What is vector illustration software primarily used for?", "options": ["Creating infinitely scalable logos, icons, and typography", "Recording live audio", "Formatting hard drives", "Managing payroll sheets"], "ans": "Creating infinitely scalable logos, icons, and typography"}, {"q": "What is the main advantage of using AI for background removal?", "options": ["Automatically isolates subjects, saving production time", "Lowers image resolution", "Requires manual pixel painting", "Converts vectors to text"], "ans": "Automatically isolates subjects, saving production time"}, {"q": "Which ethical concern is most important in AI-assisted design?", "options": ["Copyright infringement and potential plagiarism of original artists", "Choosing RGB vs CMYK", "Folder naming conventions", "Using keyboard shortcuts"], "ans": "Copyright infringement and potential plagiarism of original artists"}, {"q": "Why should you avoid sharing passwords publicly on freelancing platforms?", "options": ["To prevent unauthorized access, fraud, and identity theft", "To slow down internet speed", "To improve SEO ranking", "To increase bid limits"], "ans": "To prevent unauthorized access, fraud, and identity theft"}, {"q": "How does strategic negative space improve design clarity?", "options": ["Reduces visual clutter and defines clear focal points", "Makes designs unreadable", "Hides the main headline", "Increases ink cost"], "ans": "Reduces visual clutter and defines clear focal points"}, {"q": "How does Content-Aware Fill differ from the Clone Stamp Tool?", "options": ["Content-Aware Fill automatically blends surrounding pixels; Clone Stamp needs a manual source", "Clone Stamp is fully automatic", "Content-Aware Fill only works on text", "They are identical tools"], "ans": "Content-Aware Fill automatically blends surrounding pixels; Clone Stamp needs a manual source"}, {"q": "A poster's main message does not catch attention. Which principle should you apply?", "options": ["Emphasis (or Hierarchy)", "Compression", "Archiving", "Resampling"], "ans": "Emphasis (or Hierarchy)"}, {"q": "A business card looks messy with no clear visual flow. Which principles fix it?", "options": ["Alignment and Hierarchy", "Blur and Noise", "Low contrast", "Random rotation"], "ans": "Alignment and Hierarchy"}, {"q": "A webpage uses different fonts and colors inconsistently. What is missing?", "options": ["A consistent Brand Style Guide (or Design System)", "Extra pop-ups", "Larger JPEG files", "More animations"], "ans": "A consistent Brand Style Guide (or Design System)"}, {"q": "A flyer looks visually heavy on one side. How do you fix it?", "options": ["Apply the principle of Balance", "Remove all margins", "Flatten into BMP", "Zoom out"], "ans": "Apply the principle of Balance"}, {"q": "For a cluttered charity poster where nothing stands out, which principle should apply first?", "options": ["Contrast", "Repetition of clutter", "Random gradients", "Low opacity"], "ans": "Contrast"}, {"q": "A restaurant menu using only overwhelming red and yellow ignored which principle?", "options": ["Harmony (or color balance)", "Tracing", "Archiving", "Data validation"], "ans": "Harmony (or color balance)"}, {"q": "Aligning all flyer text blocks to the left demonstrates which design principle?", "options": ["Alignment", "Ideation", "Texture mapping", "Segmentation"], "ans": "Alignment"}, {"q": "You receive a low-resolution JPEG logo for a large banner print. What is the best solution?", "options": ["Convert to vector using Image Trace or manual tracing", "Stretch the JPEG directly", "Reduce DPI further", "Apply blur"], "ans": "Convert to vector using Image Trace or manual tracing"}, {"q": "A traced vector image looks rough with too many anchor points. What should you do?", "options": ["Use the Simplify paths feature", "Add more anchor points", "Export as GIF", "Lock the layer"], "ans": "Use the Simplify paths feature"}, {"q": "You traced an image and the edges are jagged. What is the best next step?", "options": ["Use the Smooth Tool on the jagged curves", "Flatten the image", "Increase contrast to 100%", "Use Clone Stamp"], "ans": "Use the Smooth Tool on the jagged curves"}, {"q": "Which technique is commonly used for smoothing skin without losing natural texture?", "options": ["Frequency Separation", "Image Trace", "Slice Tool", "Slide Master"], "ans": "Frequency Separation"}]}];
 const TOTAL_TIME_SEC = 20 * 60;
@@ -293,20 +294,56 @@ function getUserProgress(phone) {
 // Aggregate shared leaderboard by candidate (phone)
 function buildAggregatedLeaderboard(records) {
   const byPhone = new Map();
+
   for (const r of records) {
     const phone = String(r.phone || "").trim();
-    if (!phone) continue;
-    if (!byPhone.has(phone)) {
-      byPhone.set(phone, { name: r.name || "Unknown", phone, partsPassed: {} });
+    const name = String(r.name || "Unknown").trim();
+    const key = phone || name;
+    if (!key) continue;
+
+    if (!byPhone.has(key)) {
+      byPhone.set(key, {
+        name,
+        phone,
+        partsPassed: {},
+        partAttempts: {},
+        lastStatus: String(r.status || ""),
+        attemptCount: 0
+      });
     }
-    const entry = byPhone.get(phone);
-    if (r.name) entry.name = r.name;
+
+    const entry = byPhone.get(key);
+    if (name) entry.name = name;
+    entry.attemptCount += 1;
+    entry.lastStatus = String(r.status || entry.lastStatus || "");
+
     const p = Number(r.partId || 1);
+    const score = Number(r.score || 0);
+    const total = Number(r.total || 30);
     const acc = Number(r.accuracy || 0);
-    if (acc >= PASS_PERCENT && r.reason !== "DISQUALIFIED") {
-      const prev = entry.partsPassed[p];
-      if (!prev || Number(r.score) > Number(prev.score) || (Number(r.score) === Number(prev.score) && Number(r.timeTakenSec) < Number(prev.timeTakenSec))) {
-        entry.partsPassed[p] = { score: Number(r.score), total: Number(r.total || 30), timeTakenSec: Number(r.timeTakenSec), accuracy: acc };
+    const timeSec = Number(r.timeTakenSec || 0);
+    const isDisq = String(r.reason || "").toUpperCase().includes("DISQUALIFIED") ||
+                   String(r.status || "").toUpperCase().includes("DISQUALIFIED");
+
+    // Track best attempt per part (even if <80% or disqualified)
+    const prevAttempt = entry.partAttempts[p];
+    if (
+      !prevAttempt ||
+      score > prevAttempt.score ||
+      (score === prevAttempt.score && timeSec < prevAttempt.timeTakenSec)
+    ) {
+      entry.partAttempts[p] = { score, total, timeTakenSec: timeSec, accuracy: acc, isDisq };
+    }
+
+    // Track best passed attempt (80%+)
+    if (!isDisq && acc >= PASS_PERCENT) {
+      const prevPassed = entry.partsPassed[p];
+      if (
+        !prevPassed ||
+        score > prevPassed.score ||
+        (score === prevPassed.score && timeSec < prevPassed.timeTakenSec)
+      ) {
+        entry.partsPassed[p] = { score, total, timeTakenSec: timeSec, accuracy: acc };
       }
     }
   }
@@ -314,18 +351,44 @@ function buildAggregatedLeaderboard(records) {
   const rows = [];
   for (const entry of byPhone.values()) {
     const passedKeys = Object.keys(entry.partsPassed).map(Number).sort((a, b) => a - b);
+    const attemptedKeys = Object.keys(entry.partAttempts).map(Number).sort((a, b) => a - b);
+
     const partsDone = passedKeys.length;
-    if (partsDone === 0) continue; // Only rank candidates who passed at least 1 part (80%+)
-    let totalScore = 0, totalPossible = 0, totalTime = 0;
-    const breakdown = passedKeys.map(k => {
-      const d = entry.partsPassed[k];
-      totalScore += d.score;
-      totalPossible += d.total;
-      totalTime += d.timeTakenSec;
-      return `P${k}: ${d.score}/${d.total}`;
-    }).join(", ");
+    let totalScore = 0;
+    let totalPossible = 0;
+    let totalTime = 0;
+    const breakdownParts = [];
+
+    for (const k of attemptedKeys) {
+      const passed = entry.partsPassed[k];
+      const att = entry.partAttempts[k];
+      const chosen = passed || att;
+
+      totalScore += chosen.score;
+      totalPossible += chosen.total;
+      totalTime += chosen.timeTakenSec;
+
+      if (passed) {
+        breakdownParts.push(`P${k}: ${passed.score}/${passed.total}`);
+      } else if (att.isDisq) {
+        breakdownParts.push(`P${k}: ${att.score}/${att.total} (DISQ)`);
+      } else {
+        breakdownParts.push(`P${k}: ${att.score}/${att.total} (Retake)`);
+      }
+    }
+
     const accuracy = totalPossible > 0 ? (totalScore / totalPossible) * 100 : 0;
-    rows.push({ name: entry.name, phone: entry.phone, partsDone, totalScore, totalPossible, accuracy, totalTime, breakdown });
+
+    rows.push({
+      name: entry.name,
+      phone: entry.phone,
+      partsDone,
+      totalScore,
+      totalPossible,
+      accuracy,
+      totalTime,
+      breakdown: breakdownParts.join(", ") || "No attempts"
+    });
   }
 
   rows.sort((a, b) => {
@@ -334,6 +397,7 @@ function buildAggregatedLeaderboard(records) {
     if (a.totalTime !== b.totalTime) return a.totalTime - b.totalTime;
     return b.accuracy - a.accuracy;
   });
+
   return rows;
 }
 
@@ -341,7 +405,7 @@ function renderLeaderboard() {
   const tbody = document.getElementById("leaderboardBody");
   const ranked = buildAggregatedLeaderboard(allRecords);
   if (!ranked.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No passed levels recorded yet. Pass Part 01 (80%+) to appear here.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No attempts recorded yet.</td></tr>`;
     return;
   }
   tbody.innerHTML = ranked.map((r, i) => `
@@ -358,6 +422,36 @@ function renderLeaderboard() {
   `).join("");
 }
 
+function fetchViaJsonp(url, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    const cbName = "__nsda_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("JSONP timeout"));
+    }, timeoutMs);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => {
+      cleanup();
+      resolve(data);
+    };
+
+    const sep = url.includes("?") ? "&" : "?";
+    script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("JSONP load error"));
+    };
+    document.body.appendChild(script);
+  });
+}
+
 async function fetchSharedRecords() {
   const noteEl = document.getElementById("boardSyncNote");
   allRecords = loadCachedRecords();
@@ -371,7 +465,12 @@ async function fetchSharedRecords() {
 
   noteEl.textContent = "Syncing shared records from Google Sheets...";
   try {
-    const res = await fetch(`${BACKEND_SCRIPT_URL}?t=${Date.now()}`, { method: "GET", cache: "no-store" });
+    const res = await fetch(`${BACKEND_SCRIPT_URL}?t=${Date.now()}`, {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data && data.ok && Array.isArray(data.records)) {
       allRecords = data.records;
@@ -379,11 +478,24 @@ async function fetchSharedRecords() {
       renderLeaderboard();
       if (!document.getElementById("dashboardScreen").classList.contains("hidden")) renderDashboard();
       noteEl.textContent = `Synced with Google Sheets (${allRecords.length} total attempt logs).`;
-    } else {
-      noteEl.textContent = "Could not parse sheet data; showing cached records.";
+      return;
     }
-  } catch (_) {
-    noteEl.textContent = "Offline or sheet unreachable; showing cached records.";
+    throw new Error(data?.error || "Invalid response");
+  } catch (fetchErr) {
+    try {
+      const data = await fetchViaJsonp(BACKEND_SCRIPT_URL);
+      if (data && data.ok && Array.isArray(data.records)) {
+        allRecords = data.records;
+        saveCachedRecords(allRecords);
+        renderLeaderboard();
+        if (!document.getElementById("dashboardScreen").classList.contains("hidden")) renderDashboard();
+        noteEl.textContent = `Synced via JSONP (${allRecords.length} total attempt logs).`;
+        return;
+      }
+      noteEl.textContent = `Sheet error: ${data?.error || "Unknown error"} (showing cache).`;
+    } catch (jsonpErr) {
+      noteEl.textContent = `Offline or sheet unreachable (${fetchErr.message}); showing cached records.`;
+    }
   }
 }
 
@@ -599,11 +711,15 @@ async function finishPart(reason) {
 
   const badge = document.getElementById("statusBadge");
   const nextPartBtn = document.getElementById("nextPartBtn");
+  const toggleReviewBtn = document.getElementById("toggleReviewBtn");
+  const reviewContainer = document.getElementById("reviewContainer");
 
   if (passed) {
     badge.className = "badge pass";
     badge.textContent = `PART 0${state.partId} PASSED • ${accuracy}%`;
     document.getElementById("resultTitle").textContent = `Part 0${state.partId} Passed!`;
+    toggleReviewBtn.classList.remove("hidden");
+    buildReviewList();
     if (state.partId < PARTS.length) {
       nextPartBtn.classList.remove("hidden");
       nextPartBtn.textContent = `Start Part 0${state.partId + 1} →`;
@@ -616,17 +732,19 @@ async function finishPart(reason) {
     badge.textContent = "DISQUALIFIED";
     document.getElementById("resultTitle").textContent = "Disqualified — Screen/Tab Rule Violated";
     nextPartBtn.classList.add("hidden");
+    toggleReviewBtn.classList.add("hidden");
+    reviewContainer.innerHTML = `<p class="sub" style="color:var(--danger);">Answer review is locked. Score 80%+ without leaving the exam screen to unlock full answers.</p>`;
   } else {
     badge.className = "badge fail";
     badge.textContent = `BELOW 80% (${accuracy}%)`;
     document.getElementById("resultTitle").textContent = `Part 0${state.partId} — Retake Required`;
     nextPartBtn.classList.add("hidden");
+    toggleReviewBtn.classList.add("hidden");
+    reviewContainer.innerHTML = `<p class="sub" style="color:var(--warn);">Answer review is locked because your score is below 80%. Score 80% or higher (24/30+) to view the full answer review.</p>`;
   }
 
   document.getElementById("resultMeta").textContent =
     `${record.name} (${record.phone}) • Part 0${record.partId} • Score: ${score}/${total} • Accuracy: ${accuracy}% • Time: ${formatSec(timeTakenSec)}`;
-
-  buildReviewList();
   await submitRecord(record);
 }
 
@@ -704,6 +822,9 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
 });
 
 fetchSharedRecords();
+setInterval(() => {
+  if (!state.active) fetchSharedRecords();
+}, 20000);
 </script>
 </body>
 </html>
