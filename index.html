@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSDA Multi-Level Assessment Portal (5 Parts × 30 MCQs)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
+    .container { max-width: 920px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    h2 { font-size: 1.18rem; margin-bottom: 10px; }
+    p.sub { color: var(--muted); line-height: 1.5; margin-bottom: 14px; font-size: 0.94rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="tel"] {
+      width: 100%; padding: 11px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.95rem;
+    }
+    .part-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .part-card.unlocked { border-color: var(--accent); }
+    .part-card.passed { border-color: var(--accent-2); }
+    .part-card.locked { opacity: 0.55; }
+    .rules {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 18px; margin: 14px 0; font-size: 0.88rem; color: #cbd5e1;
+    }
+    .rules li { margin: 6px 0; }
+    .btn {
+      background: var(--accent); color: #06202a; border: none; border-radius: 9px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-success { background: var(--accent-2); color: #052e16; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; background: var(--card-2); padding: 12px 16px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .timer { font-weight: 800; font-size: 1.1rem; color: var(--warn); }
+    .q-text { font-size: 1.1rem; line-height: 1.5; margin: 14px 0 18px; font-weight: 600; }
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      text-align: left; width: 100%; padding: 12px 14px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      cursor: pointer; font-size: 0.94rem; transition: 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #132238; }
+    .opt-btn.selected { border-color: var(--accent); background: #0c4a6e; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .pass { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid #22c55e; }
+    .fail { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid #ef4444; }
+    .review-item {
+      border: 1px solid var(--border); background: var(--card-2); border-radius: 10px;
+      padding: 13px; margin-bottom: 10px; font-size: 0.9rem;
+    }
+    .correct-txt { color: #4ade80; font-weight: 600; }
+    .wrong-txt { color: #f87171; font-weight: 600; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--muted); }
+    .stat-box .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 7px; text-align: left; }
+    th { color: var(--muted); }
+    .hidden { display: none; }
+    .sync-status { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ENTRY SCREEN -->
+  <div id="entryScreen" class="card">
+    <h1>NSDA Multi-Level Assessment Portal</h1>
+    <p class="sub">5 Unique Parts (150 Non-Repeating Questions) • 30 MCQs per Part • 20 Min/Part • Pass Mark: 80% (24/30)</p>
+
+    <div class="grid-2">
+      <div>
+        <label for="candName">Full Name *</label>
+        <input type="text" id="candName" placeholder="Enter your full name" required />
+      </div>
+      <div>
+        <label for="candPhone">Phone Number *</label>
+        <input type="tel" id="candPhone" placeholder="e.g., 017XXXXXXXX" required />
+      </div>
+    </div>
+
+    <ul class="rules">
+      <li><strong>Sequential Unlock (80% Rule):</strong> Pass Part 01 (24/30 or higher) to unlock Part 02, and continue up to Part 05. Scoring below 80% requires retaking that same level.</li>
+      <li><strong>Zero Repeated Questions:</strong> All 150 questions across the 5 parts are unique. Options are uniquely shuffled for every attempt.</li>
+      <li><strong>20 Minutes Per Part:</strong> Finishing early lets you immediately advance to the next unlocked part with a fresh 20-minute timer.</li>
+      <li><strong>Anti-Cheat:</strong> Leaving fullscreen, switching tabs/browsers, or minimizing immediately <strong>disqualifies</strong> the active attempt.</li>
+      <li><strong>Global Ranking:</strong> Ranked by <strong>Parts Completed (High) → Total Score (High) → Total Time (Fastest) → Accuracy (High)</strong>.</li>
+    </ul>
+
+    <button class="btn" id="enterDashboardBtn">Enter Level Dashboard</button>
+    <div id="entryError" style="color:#f87171; margin-top:10px; font-size:0.9rem;"></div>
+  </div>
+
+  <!-- LEVEL DASHBOARD -->
+  <div id="dashboardScreen" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 id="dashCandTitle">Candidate Dashboard</h2>
+        <p class="sub" id="dashSummary" style="margin-bottom:0;"></p>
+      </div>
+      <button class="btn btn-secondary" id="switchCandBtn">Change Candidate</button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-box"><div class="lbl">Parts Passed</div><div class="val" id="statParts">0 / 5</div></div>
+      <div class="stat-box"><div class="lbl">Total Score</div><div class="val" id="statTotalScore">0 / 150</div></div>
+      <div class="stat-box"><div class="lbl">Overall Accuracy</div><div class="val" id="statAcc">0.0%</div></div>
+      <div class="stat-box"><div class="lbl">Total Time Taken</div><div class="val" id="statTotalTime">00:00</div></div>
+    </div>
+
+    <div class="parts-grid" id="partsGrid"></div>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="examScreen" class="card hidden">
+    <div class="topbar">
+      <div><strong id="activeCandInfo"></strong></div>
+      <div id="activePartInfo" style="color:var(--accent); font-weight:700;"></div>
+      <div id="qProgress">Question 1 / 30</div>
+      <div class="timer" id="timerDisplay">20:00</div>
+    </div>
+
+    <p class="q-text" id="questionText"></p>
+    <div class="opt-list" id="optionsContainer"></div>
+
+    <div class="actions">
+      <button class="btn btn-success" id="nextBtn" disabled>Lock Answer & Next</button>
+    </div>
+  </div>
+
+  <!-- RESULT & REVIEW SCREEN -->
+  <div id="resultScreen" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 id="resultTitle">Part Completed</h2>
+        <p class="sub" id="resultMeta" style="margin-bottom:0;"></p>
+      </div>
+      <span id="statusBadge" class="badge"></span>
+    </div>
+
+    <div class="actions" style="justify-content:flex-start; margin-top:16px;">
+      <button class="btn btn-success hidden" id="nextPartBtn">Start Next Part →</button>
+      <button class="btn" id="retakePartBtn">Retake This Part</button>
+      <button class="btn btn-secondary" id="toggleReviewBtn">Show Answer Review</button>
+      <button class="btn btn-secondary" id="backToDashBtn">Back to Level Dashboard</button>
+    </div>
+    <div class="sync-status" id="syncStatus"></div>
+
+    <div id="reviewContainer" class="hidden" style="margin-top:18px;"></div>
+  </div>
+
+  <!-- SHARED LEADERBOARD (BY CANDIDATE SUMMARY) -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h2>Shared Leaderboard (Parts Passed → Total Score → Fastest Time → Accuracy)</h2>
+        <div class="sync-status" id="boardSyncNote">Loading shared leaderboard...</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="refreshBoardBtn" style="padding:7px 12px; font-size:0.82rem;">Refresh</button>
+        <button class="btn btn-secondary" id="exportCsvBtn" style="padding:7px 12px; font-size:0.82rem;">Download CSV</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Parts Done</th>
+            <th>Total Score</th>
+            <th>Accuracy</th>
+            <th>Total Time</th>
+            <th>Part Breakdown</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Paste your deployed Google Apps Script Web App URL here (hidden from UI)
+const BACKEND_SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+const PARTS = [{"id": 1, "title": "Part 01: Negotiation, Design Basics & AI", "questions": [{"q": "A freelance designer includes case studies and testimonials in their pitch. Which personal attribute does this enhance in negotiation?", "options": ["Empathy", "Respect", "Objectivity", "Self-esteem"], "ans": "Objectivity"}, {"q": "What is the impact of interrupting a speaker on negotiation dynamics?", "options": ["Enhances clarity", "Disrupts flow and trust", "Saves time", "Encourages openness"], "ans": "Disrupts flow and trust"}, {"q": "A designer creates one folder for text, one for images, and one for charts. What principle is being followed?", "options": ["Resource organization", "Creative design", "Archiving", "Compression"], "ans": "Resource organization"}, {"q": "Why should you check formatting consistency before finalizing a document?", "options": ["Avoid spelling errors", "Ensure document professionalism", "Add more pages", "Change file format"], "ans": "Ensure document professionalism"}, {"q": "How does building rapport with clients improve project outcomes?", "options": ["Facilitates better communication and understanding", "It reduces your workload", "It increases project complexity", "It has no effect"], "ans": "Facilitates better communication and understanding"}, {"q": "When is it appropriate to negotiate project terms after winning a bid?", "options": ["Never", "Before submission", "After winning but before starting work", "After project completion"], "ans": "After winning but before starting work"}, {"q": "What is the impact of using neutral colors in a design?", "options": ["They create chaos", "They confuse viewers", "They make designs dull always", "They provide balance and allow other colors to stand out"], "ans": "They provide balance and allow other colors to stand out"}, {"q": "How can contrasting textures affect a design?", "options": ["Make it monotonous", "Soften the look", "Add visual interest and depth", "Remove color"], "ans": "Add visual interest and depth"}, {"q": "What does 'resampling' mean in image resizing?", "options": ["Changing color", "Compressing the image", "Cropping the image", "Changing pixel data to maintain quality when resizing"], "ans": "Changing pixel data to maintain quality when resizing"}, {"q": "Why should closed paths be used for clipping paths?", "options": ["To add gradients", "To define a complete selection boundary for accurate cropping", "To increase resolution", "To rotate objects"], "ans": "To define a complete selection boundary for accurate cropping"}, {"q": "What is the main purpose of cropping an image?", "options": ["To increase file size", "To remove unwanted areas and improve composition", "To change image format", "To add color"], "ans": "To remove unwanted areas and improve composition"}, {"q": "What does 'ideation' mean in the design context?", "options": ["Formatting documents", "Writing HTML", "Delivering the project", "Generating, visualizing, and expanding creative ideas"], "ans": "Generating, visualizing, and expanding creative ideas"}, {"q": "What is the best way to ensure client satisfaction before finalizing a concept?", "options": ["Do not ask anything", "Share refined visuals and ask for final feedback", "Ignore their brief", "Deliver source file first"], "ans": "Share refined visuals and ask for final feedback"}, {"q": "Which of the following techniques promotes innovation in design thinking?", "options": ["Copy-paste method", "Lateral thinking", "Rigid execution", "Color correction"], "ans": "Lateral thinking"}, {"q": "Why is it important to keep frequently used tools within reach?", "options": ["To show off the tools", "To create clutter", "To reduce movement and increase efficiency", "To slow work down"], "ans": "To reduce movement and increase efficiency"}, {"q": "What is a clipping mask used for?", "options": ["To delete images", "To hide parts of an image inside a shape", "To create new layers", "To add text"], "ans": "To hide parts of an image inside a shape"}, {"q": "Which design file is usually embedded into mock-up layers?", "options": ["Vector or smart object", "JPEG only", "Raster image", "HTML5"], "ans": "Vector or smart object"}, {"q": "What is a benefit of using AI in copywriting?", "options": ["Slows content creation", "Ignores grammar", "Removes creativity", "Speeds up content generation while maintaining quality"], "ans": "Speeds up content generation while maintaining quality"}, {"q": "How can AI assist in brainstorming text ideas?", "options": ["No assistance", "Generates multiple options and prompts for creative writing", "Deletes ideas", "Prints ideas only"], "ans": "Generates multiple options and prompts for creative writing"}, {"q": "Which technique helps simulate realistic materials like metal or plastic in mock-ups?", "options": ["Blur filter", "Gradient overlay", "Texture mapping", "Lens correction"], "ans": "Texture mapping"}, {"q": "If a client wants a minimalist look, what does that imply?", "options": ["Adding complex backgrounds", "Clean, simple design with limited elements", "Bright colors and heavy textures", "3D illustration only"], "ans": "Clean, simple design with limited elements"}, {"q": "When refining a design, which of the following is most important?", "options": ["Color mode", "Alignment, consistency, and readability", "Sound effects", "File name"], "ans": "Alignment, consistency, and readability"}, {"q": "What is an anchor point in vector design?", "options": ["A point that defines the shape path", "A color", "A pixel", "A font style"], "ans": "A point that defines the shape path"}, {"q": "How can you ensure a design meets client expectations?", "options": ["Guess their needs", "Regularly communicate and incorporate feedback", "Avoid client contact", "Make random changes"], "ans": "Regularly communicate and incorporate feedback"}, {"q": "What is the benefit of compressing files before sharing?", "options": ["To make files unreadable", "To reduce file size for easier transfer", "To change file format", "To increase quality"], "ans": "To reduce file size for easier transfer"}, {"q": "Why is a feedback loop important during AI-based design refinement?", "options": ["It increases screen resolution", "Adds random styles", "Lowers rendering speed", "Helps AI learn and provide better alternatives"], "ans": "Helps AI learn and provide better alternatives"}, {"q": "Which AI tool can summarize long texts for design use?", "options": ["Image cropper", "Text summarization algorithms", "Color corrector", "Layout tool"], "ans": "Text summarization algorithms"}, {"q": "What is a limitation of AI-enhanced effects?", "options": ["Always perfect", "May produce unnatural results without human oversight", "Works without computers", "Deletes designs"], "ans": "May produce unnatural results without human oversight"}, {"q": "Which principle is most important when aligning your design inside a mock-up template?", "options": ["Perspective", "Repetition", "Contrast", "Balance"], "ans": "Perspective"}, {"q": "What should be prioritized when choosing mock-up display devices?", "options": ["Screen saver quality", "Portability", "Accurate color reproduction", "Touchscreen support"], "ans": "Accurate color reproduction"}]}, {"id": 2, "title": "Part 02: OSH, Office Apps & Hardware", "questions": [{"q": "When creating a T-shirt mock-up, what is most important to consider?", "options": ["Background texture", "Fabric shadow and folds", "Font size", "DPI of printer"], "ans": "Fabric shadow and folds"}, {"q": "When is it mandatory to wear appropriate PPE for an IT-related task?", "options": ["Before entering the office", "Only when requested by the supervisor", "When using a computer", "Whenever there is an identified risk that the PPE is designed to protect against"], "ans": "Whenever there is an identified risk that the PPE is designed to protect against"}, {"q": "How is workplace professionalism demonstrated effectively?", "options": ["By wearing expensive clothes", "By arriving late", "By avoiding teamwork", "By presenting skills, knowledge, and qualifications professionally"], "ans": "By presenting skills, knowledge, and qualifications professionally"}, {"q": "How should realistic estimates for time, cost, and delivery be presented?", "options": ["After project completion", "During project execution", "During negotiation with clients", "Only when requested"], "ans": "During negotiation with clients"}, {"q": "What is identified through system information to understand basic computer operations?", "options": ["Functions and features", "User password", "Installed games", "Desktop wallpaper"], "ans": "Functions and features"}, {"q": "How should a workstation be adjusted to meet ergonomic requirements?", "options": ["Increase monitor brightness", "Adjust screen position, chair height, and layout", "Sit farther from the desk", "Use only a laptop"], "ans": "Adjust screen position, chair height, and layout"}, {"q": "What is the main feature of a Microsoft account compared to a local account?", "options": ["Works only offline", "Allows online synchronization across devices", "Uses less storage", "Cannot access OneDrive"], "ans": "Allows online synchronization across devices"}, {"q": "Which of the following is NOT a part of an MS Word document?", "options": ["Header", "View option", "Footer", "Paragraph"], "ans": "View option"}, {"q": "Small squares called handles on the selection rectangle surrounding a graphic change its size. What are they called?", "options": ["Rotation handles", "Sizing handles", "Crop handles", "Shape handles"], "ans": "Sizing handles"}, {"q": "What setting should you change to create a document in wide format?", "options": ["Page Orientation", "Page Color", "Paper Size", "Margin"], "ans": "Page Orientation"}, {"q": "When 3 columns are selected and other column boxes are inactive, how do you activate them?", "options": ["Increase page size", "Change margins", "Add another column", "Remove mark from Equal Column Width check box"], "ans": "Remove mark from Equal Column Width check box"}, {"q": "How can you add data labels to a chart?", "options": ["Insert -> Table", "Home -> Format Painter", "Chart Tools -> Add Chart Element -> Data Labels", "Review -> Comments"], "ans": "Chart Tools -> Add Chart Element -> Data Labels"}, {"q": "Which Excel tool allows removing extra spaces, duplicates, and capitalization errors easily?", "options": ["Flash Fill", "Find", "Sort", "AutoSum"], "ans": "Flash Fill"}, {"q": "Which shortcut/key action is conceptually used on a worksheet tab to rename it?", "options": ["Press F2 on the sheet tab", "Press Ctrl+N", "Press F5", "Press Alt+F4"], "ans": "Press F2 on the sheet tab"}, {"q": "If you want your company logo to appear on every slide, what should you use?", "options": ["Themes", "Handout Master", "Notes Master", "Slide Master"], "ans": "Slide Master"}, {"q": "How can you start the Microsoft PowerPoint application?", "options": ["From Start Menu", "By using Desktop Shortcut", "By searching PowerPoint", "All of above"], "ans": "All of above"}, {"q": "To ensure company branding is maintained in all slides, which feature is best?", "options": ["Design Ideas", "Slide Master", "SmartArt", "Animation Pane"], "ans": "Slide Master"}, {"q": "A phone number form field must be numeric and contain 10 digits. Which two validation rules apply?", "options": ["Number Format and Range", "Required and Date", "Data Type Check and Number of Characters", "Text Only and Required"], "ans": "Data Type Check and Number of Characters"}, {"q": "Why is guest management important in an online meeting?", "options": ["To increase internet speed", "To control participant access and maintain meeting security", "To improve screen resolution", "To reduce file size"], "ans": "To control participant access and maintain meeting security"}, {"q": "Which platform facility allows participants to review sessions later?", "options": ["Screen brightness", "Session recording", "File compression", "Color grading"], "ans": "Session recording"}, {"q": "If a colleague receives a minor electric shock and is conscious, what is the immediate action?", "options": ["Pour cold water immediately", "Ignore the incident", "Ask them to restart the PC", "Administer basic first aid if trained and seek medical assistance"], "ans": "Administer basic first aid if trained and seek medical assistance"}, {"q": "What should be respected and maintained at work regarding sensitive matters?", "options": ["Confidentiality", "Transparency to strangers", "Public posting", "Casual gossip"], "ans": "Confidentiality"}, {"q": "What is the purpose of using symbols in a document?", "options": ["Change page margins", "Increase font size", "Add background music", "Insert special characters"], "ans": "Insert special characters"}, {"q": "Which device is used to input characters into a computer?", "options": ["Monitor", "Keyboard", "Printer", "Speaker"], "ans": "Keyboard"}, {"q": "Which web-based service is commonly used for online meetings?", "options": ["Adobe Photoshop", "Notepad++", "MS Paint", "Google Meet"], "ans": "Google Meet"}, {"q": "Which of the following is NOT a web browser?", "options": ["Google", "Mozilla Firefox", "Microsoft Edge", "Google Chrome"], "ans": "Google"}, {"q": "A device used to connect multiple computers in a network is a:", "options": ["Scanner", "Projector", "Microphone", "Router"], "ans": "Router"}, {"q": "Identifying the specific problem a user is facing is the initial step in:", "options": ["Printing documents", "Identifying customer issues", "Archiving backups", "Editing photos"], "ans": "Identifying customer issues"}, {"q": "Which component stores BIOS settings and keeps the real-time clock running?", "options": ["CMOS Battery", "Power Cord", "RAM Stick", "Monitor Cable"], "ans": "CMOS Battery"}, {"q": "Which of the following is NOT considered an internal component of the motherboard itself?", "options": ["Chipset", "USB port (external device)", "BIOS chip", "CPU socket"], "ans": "USB port (external device)"}]}, {"id": 3, "title": "Part 03: IT Support, Editing & Collaboration", "questions": [{"q": "Which part of the computer supplies power to all components?", "options": ["CPU", "RAM", "Hard Drive", "Power Supply Unit"], "ans": "Power Supply Unit"}, {"q": "Following instruction manuals during installation/upgrade helps to:", "options": ["Skip safety checks", "Increase power usage", "Void warranties", "Ensure correct procedures and avoid damage"], "ans": "Ensure correct procedures and avoid damage"}, {"q": "What does MBR stand for?", "options": ["Main Backup Record", "Master Boot Record", "Memory Bus Register", "Media Buffer Route"], "ans": "Master Boot Record"}, {"q": "A PC internet firewall is used to:", "options": ["Speed up typing", "Improve screen resolution", "Clean dusty fans", "Protect the PC from unwanted network traffic"], "ans": "Protect the PC from unwanted network traffic"}, {"q": "The physical or logical arrangement of devices in a network is called:", "options": ["File System", "Network Topology", "IP Subnet", "Firewall Policy"], "ans": "Network Topology"}, {"q": "What types of software are collected based on user requirements?", "options": ["Only games", "Hardware drivers only", "BIOS firmware only", "Application software and utility software"], "ans": "Application software and utility software"}, {"q": "What is the final step after installing and configuring software?", "options": ["Uninstalling it immediately", "Checking the functionality of the installed software", "Deleting the installer only", "Disconnecting the monitor"], "ans": "Checking the functionality of the installed software"}, {"q": "The steps taken to recover data from a backup are called the:", "options": ["Restore process (Restoration)", "Compression process", "Formatting process", "Archiving process"], "ans": "Restore process (Restoration)"}, {"q": "A client sends a PNG logo with a transparent background to edit colors. What format is best after tracing?", "options": ["BMP", "SVG", "JPG", "TIFF"], "ans": "SVG"}, {"q": "You are vectorizing a pencil sketch with uneven lines. What is the best step before tracing?", "options": ["Increase brightness and contrast", "Add blur", "Crop the image", "Desaturate it"], "ans": "Increase brightness and contrast"}, {"q": "You are editing a product photo with a messy background. What should you do first?", "options": ["Apply sharpen filter", "Use background removal tool", "Add vignette", "Increase exposure"], "ans": "Use background removal tool"}, {"q": "A client asks to make a model's skin smooth yet natural. What is the best tool?", "options": ["Clone Stamp", "Smudge Tool", "Healing Brush", "Blur Tool"], "ans": "Healing Brush"}, {"q": "The lighting on one side of a portrait is too dark. How can you fix it?", "options": ["Apply Gradient Map", "Use Dodge Tool to lighten area", "Use Clone Stamp", "Increase global brightness"], "ans": "Use Dodge Tool to lighten area"}, {"q": "You merged several layers accidentally. Which feature helps you revert quickly?", "options": ["History Panel", "Levels", "Smart Object", "Save As"], "ans": "History Panel"}, {"q": "You need to place a logo onto a billboard photo realistically. What is the best step?", "options": ["Use Free Transform -> Warp", "Change opacity", "Adjust brightness", "Add inner glow"], "ans": "Use Free Transform -> Warp"}, {"q": "After completing a project, Mim saves all final files in organized folders for future editing. What process is this?", "options": ["Archiving", "Rotating", "Cropping", "Tracing"], "ans": "Archiving"}, {"q": "A client wants to see how a logo looks on a shopping bag before printing. What should the designer use?", "options": ["Animation", "Mock-up", "Backup", "Screenshot"], "ans": "Mock-up"}, {"q": "A designer takes regular eye breaks and keeps proper sitting posture. Why are OSH practices important?", "options": ["Decoration", "Safety", "Animation", "Printing"], "ans": "Safety"}, {"q": "Which software allows real-time collaboration in document editing?", "options": ["Google Docs", "MS Paint", "Notepad", "Calculator"], "ans": "Google Docs"}, {"q": "Why are open-ended questions important for uncovering hidden client concerns?", "options": ["They end conversations quickly", "They encourage clients to explain thoughts in detail", "They force Yes/No answers only", "They hide project scope"], "ans": "They encourage clients to explain thoughts in detail"}, {"q": "Why is stating your niche important in freelancing profiles?", "options": ["It targets clients needing your specific expertise", "It limits your communication", "It hides your portfolio", "It increases software costs"], "ans": "It targets clients needing your specific expertise"}, {"q": "Which of the following is a primary advantage of cloud storage?", "options": ["Works only on one PC", "Access files from anywhere with internet", "Deletes backups automatically", "Reduces monitor brightness"], "ans": "Access files from anywhere with internet"}, {"q": "Under which tab in Microsoft Word do you create a table?", "options": ["Insert tab", "Review tab", "Mailings tab", "References tab"], "ans": "Insert tab"}, {"q": "Under which tab in Microsoft Excel is the 'Freeze Panes' option located?", "options": ["View tab", "Insert tab", "Page Layout tab", "Formulas tab"], "ans": "View tab"}, {"q": "What is the main purpose of Slide Master in Microsoft PowerPoint?", "options": ["Add sound effects only", "Apply the same design, font, color, and logo to all slides at once", "Export slides as PDF only", "Delete animations"], "ans": "Apply the same design, font, color, and logo to all slides at once"}, {"q": "What does Data Validation do in Microsoft Excel?", "options": ["Creates animations", "Restricts the type of data or values entered into a cell", "Formats chart colors", "Prints multiple copies"], "ans": "Restricts the type of data or values entered into a cell"}, {"q": "Which of the following is proper online meeting etiquette?", "options": ["Keep the microphone muted when not speaking", "Join late without notice", "Create background noise", "Interrupt presenters constantly"], "ans": "Keep the microphone muted when not speaking"}, {"q": "What is a major benefit of using keyboard shortcuts?", "options": ["Increases mouse dependence", "Saves time and increases productivity", "Slows down computer speed", "Deletes files automatically"], "ans": "Saves time and increases productivity"}, {"q": "What is ergonomics in a computer workstation?", "options": ["Choosing expensive wall paint", "Arranging the workstation to ensure comfort, safety, and efficiency", "Installing antivirus software", "Using dark mode only"], "ans": "Arranging the workstation to ensure comfort, safety, and efficiency"}, {"q": "Why is regular data backup important?", "options": ["To increase screen brightness", "To protect against data loss, hardware failure, and malware", "To slow down the OS", "To remove fonts"], "ans": "To protect against data loss, hardware failure, and malware"}]}, {"id": 4, "title": "Part 04: Design Elements, AI & Tracing", "questions": [{"q": "How can constructive feedback improve freelance projects?", "options": ["Helps identify areas to improve and refine design quality", "Delays delivery unnecessarily", "Replaces the need for briefs", "Removes client involvement"], "ans": "Helps identify areas to improve and refine design quality"}, {"q": "Why is the design element 'line' important in a layout?", "options": ["It only adds color", "It directs the viewer's eye, creates structure, and divides space", "It reduces resolution", "It compresses images"], "ans": "It directs the viewer's eye, creates structure, and divides space"}, {"q": "What is the effect of cropping unwanted outer areas of an image?", "options": ["Improves composition and focuses attention on the subject", "Turns raster into vector", "Adds watermark", "Changes color mode to CMYK"], "ans": "Improves composition and focuses attention on the subject"}, {"q": "What does 'concept development' mean in the design process?", "options": ["Printing final posters", "Exploring, expanding, and refining raw ideas into visual directions", "Archiving old files", "Deleting layers"], "ans": "Exploring, expanding, and refining raw ideas into visual directions"}, {"q": "How do grids help in layout design?", "options": ["Provide structure to align elements and ensure visual balance", "Add random textures", "Increase file size", "Blur the background"], "ans": "Provide structure to align elements and ensure visual balance"}, {"q": "What type of data do AI design tools rely on to generate content?", "options": ["Large datasets of images, artwork, prompts, and design examples", "Only local printer drivers", "Audio recordings only", "RAM voltage levels"], "ans": "Large datasets of images, artwork, prompts, and design examples"}, {"q": "How does paper type affect a printed mock-up?", "options": ["It has no effect", "It influences ink absorption, color accuracy, and tactile quality", "It changes vector anchor points", "It alters HTML tags"], "ans": "It influences ink absorption, color accuracy, and tactile quality"}, {"q": "Which set of file formats is most common for web images?", "options": ["JPEG, PNG, and GIF", "PSD, AI, and INDD", "DOCX, XLSX, and PPTX", "EXE, DLL, and BAT"], "ans": "JPEG, PNG, and GIF"}, {"q": "What is color correction in digital image editing?", "options": ["Adjusting colors to look realistic and consistent via exposure and balance", "Deleting text layers", "Renaming files", "Cropping margins"], "ans": "Adjusting colors to look realistic and consistent via exposure and balance"}, {"q": "How does contrast guide viewer attention?", "options": ["Hides key information", "Highlights differences in size, color, or shape so key elements stand out", "Makes all text identical", "Removes focal points"], "ans": "Highlights differences in size, color, or shape so key elements stand out"}, {"q": "What is a mockup in design presentation?", "options": ["A realistic visual model showing how a design looks in real life", "A raw HTML template", "A database schema", "A backup ZIP archive"], "ans": "A realistic visual model showing how a design looks in real life"}, {"q": "What should you do if a client's brief is vague or incomplete?", "options": ["Guess everything silently", "Ask focused follow-up questions to clarify the project scope", "Start printing immediately", "Cancel the contract"], "ans": "Ask focused follow-up questions to clarify the project scope"}, {"q": "What happens to parts of an image that fall outside a clipping mask shape?", "options": ["They are hidden from view", "They turn bright red", "They become animated", "They increase DPI"], "ans": "They are hidden from view"}, {"q": "Which technology does AI use to detect objects and separate them from backgrounds?", "options": ["Image Segmentation", "Audio Synthesis", "DNS Routing", "Disk Defragmentation"], "ans": "Image Segmentation"}, {"q": "A client says their poster 'doesn't look connected.' Which design principle was missed?", "options": ["Proximity or Unity", "Compression", "Vectorization", "Archiving"], "ans": "Proximity or Unity"}, {"q": "You scanned a hand-drawn logo and want to scale it for print. What is the best solution?", "options": ["Vectorize using Image Trace or manually trace with the Pen Tool", "Save as low-res JPG", "Apply Gaussian Blur", "Take a screenshot"], "ans": "Vectorize using Image Trace or manually trace with the Pen Tool"}, {"q": "After tracing a vector image, how do you remove unwanted color blocks?", "options": ["Expand, ungroup, and delete them with the Direct Selection Tool", "Flatten into JPG", "Print and rescan", "Change screen brightness"], "ans": "Expand, ungroup, and delete them with the Direct Selection Tool"}, {"q": "To color a black-and-white vector logo, which color mode should you set?", "options": ["RGB or CMYK", "Grayscale only", "Bitmap 1-bit", "Monochrome"], "ans": "RGB or CMYK"}, {"q": "Why can you no longer edit text as live font after tracing and expanding a logo?", "options": ["Text is permanently converted into vector paths/shapes", "The font was deleted from the OS", "The file became read-only", "The monitor lacks resolution"], "ans": "Text is permanently converted into vector paths/shapes"}, {"q": "Which format is best when exporting a traced logo for scalable web use?", "options": ["SVG (or PNG for transparent raster)", "BMP", "PSD", "RAW"], "ans": "SVG (or PNG for transparent raster)"}, {"q": "Why is active listening important during negotiations?", "options": ["It helps understand the other party's needs and reduces misunderstandings", "It lets you ignore the client", "It shortens contracts illegally", "It removes written briefs"], "ans": "It helps understand the other party's needs and reduces misunderstandings"}, {"q": "Why should presentation slides use simple and clear text?", "options": ["Helps the audience understand quickly and follow easily", "Increases file size", "Hides key metrics", "Makes slides crowded"], "ans": "Helps the audience understand quickly and follow easily"}, {"q": "Why do designers create rough sketches before finalizing a design?", "options": ["To explore and compare ideas quickly before full production", "To skip client approval", "To reduce color accuracy", "To replace vector files"], "ans": "To explore and compare ideas quickly before full production"}, {"q": "Why is layer lock used in vector design software?", "options": ["To protect completed elements from accidental selection or editing", "To delete unused layers", "To compress the PDF", "To convert RGB to CMYK"], "ans": "To protect completed elements from accidental selection or editing"}, {"q": "Why are guides and grids important in vector design?", "options": ["To maintain proper alignment, spacing, and accurate layout", "To add drop shadows automatically", "To reduce RAM usage", "To blur edges"], "ans": "To maintain proper alignment, spacing, and accurate layout"}, {"q": "Rima removes a product photo background in seconds using AI. Which feature is she using?", "options": ["AI-based automated background removal", "Manual Pen Tool tracing", "Font pairing", "Slide Master"], "ans": "AI-based automated background removal"}, {"q": "Before printing a brochure, Farhan checks resolution, margins, and file format. What is this called?", "options": ["Pre-flight checking", "Data mining", "Color inversion", "Cloud syncing"], "ans": "Pre-flight checking"}, {"q": "Removing a background, adjusting brightness, and saving as PNG for web requires skills in:", "options": ["Image editing, color correction, selection tools, and web formats", "Audio mastering only", "Server virtualization", "Accounting ledgers"], "ans": "Image editing, color correction, selection tools, and web formats"}, {"q": "Why are sketches and mood boards important in concept development for a poster?", "options": ["They explore ideas, save time, and establish visual direction", "They replace final printing", "They hide typography", "They reduce resolution"], "ans": "They explore ideas, save time, and establish visual direction"}, {"q": "Which of the following is an example of a creative constraint?", "options": ["Restricting a logo design to only two specific brand colors", "Having unlimited budget and time", "Ignoring the client brief completely", "Using any random file format"], "ans": "Restricting a logo design to only two specific brand colors"}]}, {"id": 5, "title": "Part 05: Ethics, Shortcuts & Vector Polish", "questions": [{"q": "Why should a mock-up not be overloaded with visual effects?", "options": ["It distracts from the actual design and looks unprofessional", "It makes the file vector", "It reduces printing ink", "It guarantees client approval"], "ans": "It distracts from the actual design and looks unprofessional"}, {"q": "What is a constructive way to handle a negotiation deadlock?", "options": ["Identify the core issue and offer win-win compromises", "Threaten to leave immediately", "Ignore client messages", "Cancel without notice"], "ans": "Identify the core issue and offer win-win compromises"}, {"q": "How does consistent use of templates influence document branding?", "options": ["Reinforces brand identity and ensures layout uniformity", "Confuses target audiences", "Breaks typography scale", "Makes documents unrecognizable"], "ans": "Reinforces brand identity and ensures layout uniformity"}, {"q": "What is the primary digital or physical environment for professional tasks and collaboration?", "options": ["The working platform", "The BIOS menu", "The trash folder", "The screen saver"], "ans": "The working platform"}, {"q": "What is the purpose of wearing an anti-static wristband when handling PC components?", "options": ["To prevent electrostatic discharge (ESD) damage", "To boost Wi-Fi signal", "To clean the monitor", "To speed up the CPU"], "ans": "To prevent electrostatic discharge (ESD) damage"}, {"q": "What role does a workplace code of conduct play in IT organizations?", "options": ["Sets ethical standards and behavioral guidelines for fairness", "Controls internet bandwidth", "Installs operating systems", "Replaces hardware warranties"], "ans": "Sets ethical standards and behavioral guidelines for fairness"}, {"q": "Which group represents the basic components of a computer system?", "options": ["CPU, monitor, keyboard, mouse, and storage devices", "Router, printer ink, and paper only", "Fonts, gradients, and brushes", "Swatches and layers"], "ans": "CPU, monitor, keyboard, mouse, and storage devices"}, {"q": "Which parameters must be verified under Page Setup to match print requirements?", "options": ["Paper size, orientation, margins, and scaling options", "Username and password", "Browser cache size", "Wi-Fi frequency"], "ans": "Paper size, orientation, margins, and scaling options"}, {"q": "How can you add a comment to a cell in Excel?", "options": ["Right-click the cell and select New/Insert Comment", "Press Alt+F4", "Delete the row", "Change font color to white"], "ans": "Right-click the cell and select New/Insert Comment"}, {"q": "Which shortcut adds a new row or column in Excel after selecting a header?", "options": ["Ctrl + '+'", "Ctrl + 'Z'", "Alt + 'Tab'", "Ctrl + 'P'"], "ans": "Ctrl + '+'"}, {"q": "How would you apply different transitions to alternate PowerPoint slides?", "options": ["Select individual slides in Normal View and apply via Transitions tab", "Use Slide Master only", "Convert slides to PNG", "Delete animations"], "ans": "Select individual slides in Normal View and apply via Transitions tab"}, {"q": "Which slide size should you choose for a widescreen TV presentation?", "options": ["Widescreen (16:9)", "Square (1:1)", "Vertical (9:16)", "A4 Portrait"], "ans": "Widescreen (16:9)"}, {"q": "What is the purpose of the reset and clean-up function in web browsers?", "options": ["Restore defaults, clear cache, and remove harmful extensions", "Design vector logos", "Increase RAM physically", "Install Windows updates"], "ans": "Restore defaults, clear cache, and remove harmful extensions"}, {"q": "What is vector illustration software primarily used for?", "options": ["Creating infinitely scalable logos, icons, and typography", "Recording live audio", "Formatting hard drives", "Managing payroll sheets"], "ans": "Creating infinitely scalable logos, icons, and typography"}, {"q": "What is the main advantage of using AI for background removal?", "options": ["Automatically isolates subjects, saving production time", "Lowers image resolution", "Requires manual pixel painting", "Converts vectors to text"], "ans": "Automatically isolates subjects, saving production time"}, {"q": "Which ethical concern is most important in AI-assisted design?", "options": ["Copyright infringement and potential plagiarism of original artists", "Choosing RGB vs CMYK", "Folder naming conventions", "Using keyboard shortcuts"], "ans": "Copyright infringement and potential plagiarism of original artists"}, {"q": "Why should you avoid sharing passwords publicly on freelancing platforms?", "options": ["To prevent unauthorized access, fraud, and identity theft", "To slow down internet speed", "To improve SEO ranking", "To increase bid limits"], "ans": "To prevent unauthorized access, fraud, and identity theft"}, {"q": "How does strategic negative space improve design clarity?", "options": ["Reduces visual clutter and defines clear focal points", "Makes designs unreadable", "Hides the main headline", "Increases ink cost"], "ans": "Reduces visual clutter and defines clear focal points"}, {"q": "How does Content-Aware Fill differ from the Clone Stamp Tool?", "options": ["Content-Aware Fill automatically blends surrounding pixels; Clone Stamp needs a manual source", "Clone Stamp is fully automatic", "Content-Aware Fill only works on text", "They are identical tools"], "ans": "Content-Aware Fill automatically blends surrounding pixels; Clone Stamp needs a manual source"}, {"q": "A poster's main message does not catch attention. Which principle should you apply?", "options": ["Emphasis (or Hierarchy)", "Compression", "Archiving", "Resampling"], "ans": "Emphasis (or Hierarchy)"}, {"q": "A business card looks messy with no clear visual flow. Which principles fix it?", "options": ["Alignment and Hierarchy", "Blur and Noise", "Low contrast", "Random rotation"], "ans": "Alignment and Hierarchy"}, {"q": "A webpage uses different fonts and colors inconsistently. What is missing?", "options": ["A consistent Brand Style Guide (or Design System)", "Extra pop-ups", "Larger JPEG files", "More animations"], "ans": "A consistent Brand Style Guide (or Design System)"}, {"q": "A flyer looks visually heavy on one side. How do you fix it?", "options": ["Apply the principle of Balance", "Remove all margins", "Flatten into BMP", "Zoom out"], "ans": "Apply the principle of Balance"}, {"q": "For a cluttered charity poster where nothing stands out, which principle should apply first?", "options": ["Contrast", "Repetition of clutter", "Random gradients", "Low opacity"], "ans": "Contrast"}, {"q": "A restaurant menu using only overwhelming red and yellow ignored which principle?", "options": ["Harmony (or color balance)", "Tracing", "Archiving", "Data validation"], "ans": "Harmony (or color balance)"}, {"q": "Aligning all flyer text blocks to the left demonstrates which design principle?", "options": ["Alignment", "Ideation", "Texture mapping", "Segmentation"], "ans": "Alignment"}, {"q": "You receive a low-resolution JPEG logo for a large banner print. What is the best solution?", "options": ["Convert to vector using Image Trace or manual tracing", "Stretch the JPEG directly", "Reduce DPI further", "Apply blur"], "ans": "Convert to vector using Image Trace or manual tracing"}, {"q": "A traced vector image looks rough with too many anchor points. What should you do?", "options": ["Use the Simplify paths feature", "Add more anchor points", "Export as GIF", "Lock the layer"], "ans": "Use the Simplify paths feature"}, {"q": "You traced an image and the edges are jagged. What is the best next step?", "options": ["Use the Smooth Tool on the jagged curves", "Flatten the image", "Increase contrast to 100%", "Use Clone Stamp"], "ans": "Use the Smooth Tool on the jagged curves"}, {"q": "Which technique is commonly used for smoothing skin without losing natural texture?", "options": ["Frequency Separation", "Image Trace", "Slice Tool", "Slide Master"], "ans": "Frequency Separation"}]}];
+const TOTAL_TIME_SEC = 20 * 60;
+const PASS_PERCENT = 80;
+const CACHE_KEY = "nsda_multilevel_records_v2";
+
+let allRecords = [];
+let currentUser = { name: "", phone: "" };
+
+let state = {
+  active: false,
+  partId: 1,
+  questions: [],
+  currentIndex: 0,
+  selectedOption: null,
+  answersLog: [],
+  timeLeft: TOTAL_TIME_SEC,
+  timerId: null
+};
+
+function hasBackendUrl() {
+  return Boolean(BACKEND_SCRIPT_URL && BACKEND_SCRIPT_URL.startsWith("https://script.google.com/"));
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function formatSec(sec) {
+  const total = Math.max(0, Math.round(Number(sec || 0)));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60).toString().padStart(2, "0");
+  const s = (total % 60).toString().padStart(2, "0");
+  return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+}
+
+function loadCachedRecords() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "[]"); } catch { return []; }
+}
+
+function saveCachedRecords(list) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+}
+
+// Build best passed attempt per part for a given phone number
+function getUserProgress(phone) {
+  const userRecs = allRecords.filter(r => String(r.phone).trim() === String(phone).trim());
+  const bestPassedByPart = {};
+  for (const r of userRecs) {
+    const p = Number(r.partId || 1);
+    const acc = Number(r.accuracy || 0);
+    if (acc >= PASS_PERCENT && r.reason !== "DISQUALIFIED") {
+      const prev = bestPassedByPart[p];
+      if (!prev || Number(r.score) > Number(prev.score) || (Number(r.score) === Number(prev.score) && Number(r.timeTakenSec) < Number(prev.timeTakenSec))) {
+        bestPassedByPart[p] = r;
+      }
+    }
+  }
+  return bestPassedByPart;
+}
+
+// Aggregate shared leaderboard by candidate (phone)
+function buildAggregatedLeaderboard(records) {
+  const byPhone = new Map();
+  for (const r of records) {
+    const phone = String(r.phone || "").trim();
+    if (!phone) continue;
+    if (!byPhone.has(phone)) {
+      byPhone.set(phone, { name: r.name || "Unknown", phone, partsPassed: {} });
+    }
+    const entry = byPhone.get(phone);
+    if (r.name) entry.name = r.name;
+    const p = Number(r.partId || 1);
+    const acc = Number(r.accuracy || 0);
+    if (acc >= PASS_PERCENT && r.reason !== "DISQUALIFIED") {
+      const prev = entry.partsPassed[p];
+      if (!prev || Number(r.score) > Number(prev.score) || (Number(r.score) === Number(prev.score) && Number(r.timeTakenSec) < Number(prev.timeTakenSec))) {
+        entry.partsPassed[p] = { score: Number(r.score), total: Number(r.total || 30), timeTakenSec: Number(r.timeTakenSec), accuracy: acc };
+      }
+    }
+  }
+
+  const rows = [];
+  for (const entry of byPhone.values()) {
+    const passedKeys = Object.keys(entry.partsPassed).map(Number).sort((a, b) => a - b);
+    const partsDone = passedKeys.length;
+    if (partsDone === 0) continue; // Only rank candidates who passed at least 1 part (80%+)
+    let totalScore = 0, totalPossible = 0, totalTime = 0;
+    const breakdown = passedKeys.map(k => {
+      const d = entry.partsPassed[k];
+      totalScore += d.score;
+      totalPossible += d.total;
+      totalTime += d.timeTakenSec;
+      return `P${k}: ${d.score}/${d.total}`;
+    }).join(", ");
+    const accuracy = totalPossible > 0 ? (totalScore / totalPossible) * 100 : 0;
+    rows.push({ name: entry.name, phone: entry.phone, partsDone, totalScore, totalPossible, accuracy, totalTime, breakdown });
+  }
+
+  rows.sort((a, b) => {
+    if (b.partsDone !== a.partsDone) return b.partsDone - a.partsDone;
+    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+    if (a.totalTime !== b.totalTime) return a.totalTime - b.totalTime;
+    return b.accuracy - a.accuracy;
+  });
+  return rows;
+}
+
+function renderLeaderboard() {
+  const tbody = document.getElementById("leaderboardBody");
+  const ranked = buildAggregatedLeaderboard(allRecords);
+  if (!ranked.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No passed levels recorded yet. Pass Part 01 (80%+) to appear here.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = ranked.map((r, i) => `
+    <tr>
+      <td><strong>#${i + 1}</strong></td>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${escapeHtml(r.phone)}</td>
+      <td><strong>${r.partsDone} / ${PARTS.length}</strong></td>
+      <td><strong>${r.totalScore} / ${r.totalPossible}</strong></td>
+      <td>${r.accuracy.toFixed(1)}%</td>
+      <td>${formatSec(r.totalTime)}</td>
+      <td style="font-size:0.8rem; color:var(--muted);">${escapeHtml(r.breakdown)}</td>
+    </tr>
+  `).join("");
+}
+
+async function fetchSharedRecords() {
+  const noteEl = document.getElementById("boardSyncNote");
+  allRecords = loadCachedRecords();
+  renderLeaderboard();
+  if (!document.getElementById("dashboardScreen").classList.contains("hidden")) renderDashboard();
+
+  if (!hasBackendUrl()) {
+    noteEl.textContent = "Backend URL not configured yet (showing local cache).";
+    return;
+  }
+
+  noteEl.textContent = "Syncing shared records from Google Sheets...";
+  try {
+    const res = await fetch(`${BACKEND_SCRIPT_URL}?t=${Date.now()}`, { method: "GET", cache: "no-store" });
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.records)) {
+      allRecords = data.records;
+      saveCachedRecords(allRecords);
+      renderLeaderboard();
+      if (!document.getElementById("dashboardScreen").classList.contains("hidden")) renderDashboard();
+      noteEl.textContent = `Synced with Google Sheets (${allRecords.length} total attempt logs).`;
+    } else {
+      noteEl.textContent = "Could not parse sheet data; showing cached records.";
+    }
+  } catch (_) {
+    noteEl.textContent = "Offline or sheet unreachable; showing cached records.";
+  }
+}
+
+async function submitRecord(record) {
+  const statusEl = document.getElementById("syncStatus");
+  allRecords = [...allRecords, record];
+  saveCachedRecords(allRecords);
+  renderLeaderboard();
+
+  if (!hasBackendUrl()) {
+    statusEl.textContent = "Saved locally. Configure BACKEND_SCRIPT_URL inside HTML to sync globally.";
+    return;
+  }
+
+  statusEl.textContent = "Saving result to Google Sheets...";
+  try {
+    await fetch(BACKEND_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(record)
+    });
+    setTimeout(async () => {
+      await fetchSharedRecords();
+      statusEl.textContent = "Saved to Google Sheets & shared leaderboard updated.";
+    }, 1200);
+  } catch (_) {
+    statusEl.textContent = "Failed to sync with Google Sheets; saved locally.";
+  }
+}
+
+function renderDashboard() {
+  document.getElementById("dashCandTitle").textContent = `${currentUser.name} (${currentUser.phone})`;
+  const prog = getUserProgress(currentUser.phone);
+  const passedIds = Object.keys(prog).map(Number);
+
+  let totalScore = 0, totalPossible = 0, totalTime = 0;
+  passedIds.forEach(id => {
+    totalScore += Number(prog[id].score);
+    totalPossible += Number(prog[id].total || 30);
+    totalTime += Number(prog[id].timeTakenSec);
+  });
+  const overallAcc = totalPossible > 0 ? (totalScore / totalPossible) * 100 : 0;
+
+  document.getElementById("statParts").textContent = `${passedIds.length} / ${PARTS.length}`;
+  document.getElementById("statTotalScore").textContent = `${totalScore} / 150`;
+  document.getElementById("statAcc").textContent = `${overallAcc.toFixed(1)}%`;
+  document.getElementById("statTotalTime").textContent = formatSec(totalTime);
+  document.getElementById("dashSummary").textContent =
+    passedIds.length === PARTS.length
+      ? "All 5 parts completed!"
+      : `Pass Part 0${Math.min(passedIds.length + 1, PARTS.length)} with 80%+ to unlock the next level.`;
+
+  const grid = document.getElementById("partsGrid");
+  grid.innerHTML = "";
+  PARTS.forEach((p, idx) => {
+    const isPassed = Boolean(prog[p.id]);
+    const isUnlocked = idx === 0 || Boolean(prog[PARTS[idx - 1].id]);
+    const card = document.createElement("div");
+    card.className = `part-card ${isPassed ? "passed" : (isUnlocked ? "unlocked" : "locked")}`;
+
+    const statusHtml = isPassed
+      ? `<span class="badge pass">PASSED: ${prog[p.id].score}/30 (${formatSec(prog[p.id].timeTakenSec)})</span>`
+      : (isUnlocked ? `<span class="badge" style="background:#0c4a6e;color:#38bdf8;border:1px solid #38bdf8;">UNLOCKED</span>` : `<span class="badge" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;">LOCKED</span>`);
+
+    card.innerHTML = `
+      <div>
+        <div style="font-weight:700; margin-bottom:6px; font-size:0.95rem;">${escapeHtml(p.title)}</div>
+        ${statusHtml}
+      </div>
+      <button class="btn ${isPassed ? "btn-secondary" : ""}" ${isUnlocked ? "" : "disabled"} style="width:100%; margin-top:6px;">
+        ${isPassed ? "Retake Part" : (isUnlocked ? "Start Part" : "Locked (Pass Prev)")}
+      </button>
+    `;
+    const btn = card.querySelector("button");
+    if (isUnlocked) {
+      btn.addEventListener("click", () => startPart(p.id));
+    }
+    grid.appendChild(card);
+  });
+}
+
+async function enterFullscreenSafe() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (_) {}
+}
+
+function exitFullscreenSafe() {
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  } catch (_) {}
+}
+
+async function startPart(partId) {
+  const partObj = PARTS.find(p => p.id === partId);
+  if (!partObj) return;
+  await enterFullscreenSafe();
+
+  state = {
+    active: true,
+    partId,
+    questions: partObj.questions.map(item => ({
+      q: item.q,
+      ans: item.ans,
+      shuffledOptions: shuffleArray(item.options)
+    })),
+    currentIndex: 0,
+    selectedOption: null,
+    answersLog: [],
+    timeLeft: TOTAL_TIME_SEC,
+    timerId: null
+  };
+
+  document.getElementById("dashboardScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("examScreen").classList.remove("hidden");
+  document.getElementById("activeCandInfo").textContent = `${currentUser.name} (${currentUser.phone})`;
+  document.getElementById("activePartInfo").textContent = `Part 0${partId}`;
+
+  renderQuestion();
+  state.timerId = setInterval(() => {
+    state.timeLeft--;
+    document.getElementById("timerDisplay").textContent = formatSec(Math.max(0, state.timeLeft));
+    if (state.timeLeft <= 0) finishPart("COMPLETED_TIME_UP");
+  }, 1000);
+}
+
+function renderQuestion() {
+  const item = state.questions[state.currentIndex];
+  state.selectedOption = null;
+  document.getElementById("qProgress").textContent = `Question ${state.currentIndex + 1} / ${state.questions.length}`;
+  document.getElementById("timerDisplay").textContent = formatSec(state.timeLeft);
+  document.getElementById("questionText").textContent = item.q;
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = true;
+  nextBtn.textContent = state.currentIndex === state.questions.length - 1 ? "Lock Answer & Finish Part" : "Lock Answer & Next";
+
+  const container = document.getElementById("optionsContainer");
+  container.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  item.shuffledOptions.forEach((optText, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.innerHTML = `<strong>${letters[i]}.</strong> ${escapeHtml(optText)}`;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.selectedOption = optText;
+      nextBtn.disabled = false;
+    });
+    container.appendChild(btn);
+  });
+}
+
+function lockCurrentAnswer() {
+  if (!state.active || state.selectedOption === null) return;
+  const item = state.questions[state.currentIndex];
+  state.answersLog.push({
+    question: item.q,
+    chosen: state.selectedOption,
+    correctAnswer: item.ans,
+    isCorrect: state.selectedOption === item.ans
+  });
+  if (state.currentIndex < state.questions.length - 1) {
+    state.currentIndex++;
+    renderQuestion();
+  } else {
+    finishPart("COMPLETED");
+  }
+}
+
+async function finishPart(reason) {
+  if (!state.active) return;
+  state.active = false;
+  clearInterval(state.timerId);
+
+  const timeTakenSec = Math.max(1, TOTAL_TIME_SEC - state.timeLeft);
+  const total = state.questions.length;
+  const score = state.answersLog.filter(a => a.isCorrect).length;
+  const accuracy = Number(((score / total) * 100).toFixed(1));
+  const passed = reason !== "DISQUALIFIED" && accuracy >= PASS_PERCENT;
+
+  const status = reason === "DISQUALIFIED"
+    ? "DISQUALIFIED"
+    : (passed ? "PASSED (80%+)" : "RETAKE REQUIRED (<80%)");
+
+  const record = {
+    timestamp: new Date().toISOString(),
+    name: currentUser.name,
+    phone: currentUser.phone,
+    partId: state.partId,
+    score,
+    total,
+    accuracy,
+    timeTakenSec,
+    status,
+    reason
+  };
+
+  exitFullscreenSafe();
+
+  document.getElementById("examScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+  document.getElementById("reviewContainer").classList.add("hidden");
+  document.getElementById("toggleReviewBtn").textContent = "Show Answer Review";
+
+  const badge = document.getElementById("statusBadge");
+  const nextPartBtn = document.getElementById("nextPartBtn");
+
+  if (passed) {
+    badge.className = "badge pass";
+    badge.textContent = `PART 0${state.partId} PASSED • ${accuracy}%`;
+    document.getElementById("resultTitle").textContent = `Part 0${state.partId} Passed!`;
+    if (state.partId < PARTS.length) {
+      nextPartBtn.classList.remove("hidden");
+      nextPartBtn.textContent = `Start Part 0${state.partId + 1} →`;
+      nextPartBtn.onclick = () => startPart(state.partId + 1);
+    } else {
+      nextPartBtn.classList.add("hidden");
+    }
+  } else if (reason === "DISQUALIFIED") {
+    badge.className = "badge fail";
+    badge.textContent = "DISQUALIFIED";
+    document.getElementById("resultTitle").textContent = "Disqualified — Screen/Tab Rule Violated";
+    nextPartBtn.classList.add("hidden");
+  } else {
+    badge.className = "badge fail";
+    badge.textContent = `BELOW 80% (${accuracy}%)`;
+    document.getElementById("resultTitle").textContent = `Part 0${state.partId} — Retake Required`;
+    nextPartBtn.classList.add("hidden");
+  }
+
+  document.getElementById("resultMeta").textContent =
+    `${record.name} (${record.phone}) • Part 0${record.partId} • Score: ${score}/${total} • Accuracy: ${accuracy}% • Time: ${formatSec(timeTakenSec)}`;
+
+  buildReviewList();
+  await submitRecord(record);
+}
+
+function buildReviewList() {
+  const rev = document.getElementById("reviewContainer");
+  if (!state.answersLog.length) {
+    rev.innerHTML = `<p class="sub">No answered questions to review.</p>`;
+    return;
+  }
+  rev.innerHTML = state.answersLog.map((entry, idx) => `
+    <div class="review-item">
+      <div><strong>Q${idx + 1}:</strong> ${escapeHtml(entry.question)}</div>
+      <div style="margin-top:5px;">Your Answer: <span class="${entry.isCorrect ? "correct-txt" : "wrong-txt"}">${escapeHtml(entry.chosen)}</span></div>
+      <div>Correct Answer: <span class="correct-txt">${escapeHtml(entry.correctAnswer)}</span></div>
+    </div>
+  `).join("");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (state.active && document.hidden) finishPart("DISQUALIFIED");
+});
+window.addEventListener("blur", () => {
+  if (state.active) finishPart("DISQUALIFIED");
+});
+
+document.getElementById("enterDashboardBtn").addEventListener("click", () => {
+  const name = document.getElementById("candName").value.trim();
+  const phone = document.getElementById("candPhone").value.trim();
+  const errEl = document.getElementById("entryError");
+  if (!name || !phone) {
+    errEl.textContent = "Please enter both your Full Name and Phone Number.";
+    return;
+  }
+  errEl.textContent = "";
+  currentUser = { name, phone };
+  document.getElementById("entryScreen").classList.add("hidden");
+  document.getElementById("dashboardScreen").classList.remove("hidden");
+  renderDashboard();
+});
+
+document.getElementById("switchCandBtn").addEventListener("click", () => {
+  document.getElementById("dashboardScreen").classList.add("hidden");
+  document.getElementById("entryScreen").classList.remove("hidden");
+});
+
+document.getElementById("nextBtn").addEventListener("click", lockCurrentAnswer);
+document.getElementById("retakePartBtn").addEventListener("click", () => startPart(state.partId));
+document.getElementById("backToDashBtn").addEventListener("click", () => {
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("dashboardScreen").classList.remove("hidden");
+  renderDashboard();
+});
+
+document.getElementById("toggleReviewBtn").addEventListener("click", () => {
+  const rev = document.getElementById("reviewContainer");
+  const isHidden = rev.classList.contains("hidden");
+  rev.classList.toggle("hidden");
+  document.getElementById("toggleReviewBtn").textContent = isHidden ? "Hide Answer Review" : "Show Answer Review";
+});
+
+document.getElementById("refreshBoardBtn").addEventListener("click", fetchSharedRecords);
+
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const ranked = buildAggregatedLeaderboard(allRecords);
+  if (!ranked.length) return;
+  const headers = ["Rank", "Name", "Phone", "PartsDone", "TotalScore", "TotalPossible", "Accuracy(%)", "TotalTimeSec", "PartBreakdown"];
+  const rows = ranked.map((r, i) => [
+    i + 1, r.name, r.phone, r.partsDone, r.totalScore, r.totalPossible, r.accuracy.toFixed(1), r.totalTime, r.breakdown
+  ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+  const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "nsda-multilevel-leaderboard.csv";
+  a.click();
+});
+
+fetchSharedRecords();
+</script>
+</body>
+</html>
